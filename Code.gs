@@ -1,0 +1,472 @@
+function setupDatabaseSheets() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const schemas = {
+    Users: ["ID_User", "Nama_Lengkap", "Username", "Email", "Nomor_WhatsApp", "Kata_Sandi", "Alamat", "Waktu_Daftar"],
+    Products: [
+      "ID_Produk", "Pemilik_Username", "Kategori", "Nama_Produk", "Nama_Merchant",
+      "Harga", "Stok", "Nomor_WA", "URL_Gambar", "URL_Video", "Deskripsi",
+      "Toko_Lat", "Toko_Lng", "Jam_Buka", "Jam_Tutup", "Status_Toko", "Waktu_Input"
+    ],
+    Orders: [
+      "ID_Pesanan", "Username_Pembeli", "Nama_Pembeli", "WA_Pembeli",
+      "Rincian_Item", "Total_Harga", "Metode_Bayar", "Alamat_Catatan",
+      "Status_Pesanan", "Waktu_Transaksi", "Status_Bayar", "Driver_Bertugas", "Pembeli_Lat", "Pembeli_Lng"
+    ],
+    Kurir: [
+      "ID_Log", "ID_Pesanan", "Nama_Driver", "Nama_Pembeli", "WA_Pembeli",
+      "Alamat_Kirim", "Rincian_Item", "Total_Harga", "Metode_Bayar",
+      "Status_Pengiriman", "Waktu_Konfirmasi_Kurir"
+    ],
+    Messages: ["ID_Pesan", "Username", "Nama_Pengirim", "Nomor_WA", "Peran_Pengirim", "Isi_Pesan", "Waktu_Kirim"],
+    Settings: ["Key", "Value", "Keterangan"]
+  };
+
+  const defaultSettings = [
+    ["qrUrl", "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=SHAPII-QRIS", "Direct link gambar QRIS"],
+    ["accountName", "SHAPII OFFICIAL", "Nama pemilik QRIS / Rekening"],
+    ["accountInfo", "BCA 1234567890 / DANA 08123456789", "Info rekening / pembayaran"],
+    ["adminWa", "6281234567890", "Nomor WA admin (awali 62)"],
+    ["kurirPass", "Budi:1111, Sari:2222, Andi:3333", "Daftar driver & sandi (Format Nama:Sandi, pisah koma)"],
+    ["ongkirLat", "-6.914744", "Latitude titik asal cadangan (GPS)"],
+    ["ongkirLng", "109.726376", "Longitude titik asal cadangan (GPS)"],
+    ["ongkirKurang1Km", "5000", "Tarif ongkir jika jarak kurang dari 1 km (Rp)"],
+    ["ongkir1Km", "8000", "Tarif ongkir untuk jarak 1 km (Rp)"],
+    ["ongkirPerKm", "3000", "Penambahan tarif per 1 km berikutnya (Rp)"],
+    ["ongkir", "8000", "Tarif ongkir cadangan jika GPS tidak tersedia (Rp)"],
+    ["marqueeText", "🚀 Selamat datang di SHAPII — Dukung produk UMKM lokal & layanan jasa terpercaya!", "Teks berjalan di Home"],
+    ["video1Url", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4", "Direct link Video 1"],
+    ["video1Title", "Kopi Arabika Gayo Sangrai Lokal", "Judul Video 1"],
+    ["video1Desc", "Biji kopi pilihan petani lokal dengan aroma khas Nusantara.", "Deskripsi Video 1"],
+    ["video2Url", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4", "Direct link Video 2"],
+    ["video2Title", "Jasa Desain Branding & Kemasan UMKM", "Judul Video 2"],
+    ["video2Desc", "Tingkatkan nilai jual produk lokal Anda dengan kemasan modern.", "Deskripsi Video 2"],
+    ["video3Url", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4", "Direct link Video 3"],
+    ["video3Title", "Kuliner & Layanan Jasa Terpercaya", "Judul Video 3"],
+    ["video3Desc", "Pesan langsung dari UMKM sekitar dengan proses cepat.", "Deskripsi Video 3"]
+  ];
+
+  Object.keys(schemas).forEach(name => {
+    let sheet = ss.getSheetByName(name);
+    if (!sheet) {
+      sheet = ss.insertSheet(name);
+      sheet.appendRow(schemas[name]);
+      if (name === "Settings") {
+        defaultSettings.forEach(row => sheet.appendRow(row));
+      }
+    } else if (name === "Kurir") {
+      const lastCol = Math.max(sheet.getLastColumn(), schemas.Kurir.length);
+      const currentHeaders = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+      const hasAnyHeader = currentHeaders.some(h => String(h || "").trim() !== "");
+      if (!hasAnyHeader || currentHeaders.length < schemas.Kurir.length) {
+        sheet.getRange(1, 1, 1, schemas.Kurir.length).setValues([schemas.Kurir]);
+      }
+    } else if (name === "Products") {
+      const currentLastCol = sheet.getLastColumn();
+      if (currentLastCol < schemas.Products.length) {
+        sheet.getRange(1, 1, 1, schemas.Products.length).setValues([schemas.Products]);
+      }
+    } else if (name === "Orders") {
+      const currentLastCol = sheet.getLastColumn();
+      if (currentLastCol < schemas.Orders.length) {
+        sheet.getRange(1, 1, 1, schemas.Orders.length).setValues([schemas.Orders]);
+      }
+    } else if (name === "Settings") {
+      const lastRow = sheet.getLastRow();
+      const existingKeys = new Set();
+      if (lastRow > 1) {
+        const keyVals = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+        keyVals.forEach(r => {
+          const k = String(r[0] || "").trim();
+          if (k) existingKeys.add(k);
+        });
+      }
+      defaultSettings.forEach(row => {
+        if (!existingKeys.has(row[0])) {
+          sheet.appendRow(row);
+        }
+      });
+    }
+  });
+}
+
+function parseKurirAccounts(rawPass) {
+  const text = String(rawPass || "").trim();
+  if (!text) return [{ driver: "Kurir", pass: "kurir123" }];
+
+  const entries = text.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+  const accounts = [];
+
+  entries.forEach((item, idx) => {
+    const colonIdx = item.indexOf(":");
+    if (colonIdx > 0) {
+      const driver = item.slice(0, colonIdx).trim();
+      const pass = item.slice(colonIdx + 1).trim();
+      if (driver && pass) accounts.push({ driver, pass });
+    } else {
+      accounts.push({ driver: "Driver " + (idx + 1), pass: item });
+    }
+  });
+
+  return accounts.length ? accounts : [{ driver: "Kurir", pass: text }];
+}
+
+function findKurirByPass(password) {
+  const cfg = getSettings();
+  const accounts = parseKurirAccounts(cfg.kurirPass);
+  const inputPass = String(password || "").trim();
+  return accounts.find(acc => acc.pass === inputPass) || null;
+}
+
+function doGet(e) {
+  setupDatabaseSheets();
+  const action = (e && e.parameter && e.parameter.action) || "getAllData";
+  if (action === "getAllData") {
+    return jsonResponse({
+      status: "success",
+      settings: getSettings(),
+      products: getProducts(),
+      orders: getOrders(),
+      messages: getMessages(),
+      kurirLogs: getKurirLogs()
+    });
+  }
+  return jsonResponse({ status: "error", message: "Aksi tidak dikenal" });
+}
+
+function doPost(e) {
+  setupDatabaseSheets();
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let body = {};
+  try {
+    body = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+  } catch (err) {
+    return jsonResponse({ status: "error", message: "Format JSON tidak valid" });
+  }
+  const action = body.action;
+
+  if (action === "register") {
+    ss.getSheetByName("Users").appendRow([
+      body.id || "USR-" + Date.now(),
+      body.fullname, body.username, body.email, body.wa,
+      body.password, body.address || "", new Date().toISOString()
+    ]);
+    return jsonResponse({ status: "success" });
+  }
+
+  if (action === "login") {
+    const rows = ss.getSheetByName("Users").getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      if ((String(rows[i][2]).toLowerCase() === String(body.identity).toLowerCase() || String(rows[i][3]).toLowerCase() === String(body.identity).toLowerCase()) && String(rows[i][5]) === String(body.password)) {
+        return jsonResponse({
+          status: "success",
+          user: { id: rows[i][0], fullname: rows[i][1], username: rows[i][2], email: rows[i][3], wa: rows[i][4], address: rows[i][6] }
+        });
+      }
+    }
+    return jsonResponse({ status: "error", message: "Akun tidak ditemukan" });
+  }
+
+  if (action === "verifyKurir") {
+    const matched = findKurirByPass(body.password);
+    if (matched) {
+      return jsonResponse({ status: "success", driverName: matched.driver });
+    }
+    return jsonResponse({ status: "error", message: "Sandi kurir salah" });
+  }
+
+  if (action === "addProduct") {
+    ss.getSheetByName("Products").appendRow([
+      body.id, body.owner, body.category, body.name, body.merchant,
+      body.price, body.stock, body.wa, body.image, body.video, body.desc,
+      body.lat || "", body.lng || "", body.openTime || "08:00", body.closeTime || "21:00",
+      body.storeStatus || "Buka", new Date().toISOString()
+    ]);
+    return jsonResponse({ status: "success" });
+  }
+
+  if (action === "updateProduct") {
+    const sheet = ss.getSheetByName("Products");
+    const rows = sheet.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0]) === String(body.id)) {
+        const rowNum = i + 1;
+        if (body.name !== undefined) sheet.getRange(rowNum, 4).setValue(body.name);
+        if (body.merchant !== undefined) sheet.getRange(rowNum, 5).setValue(body.merchant);
+        if (body.price !== undefined) sheet.getRange(rowNum, 6).setValue(body.price);
+        if (body.stock !== undefined) sheet.getRange(rowNum, 7).setValue(body.stock);
+        if (body.image !== undefined) sheet.getRange(rowNum, 9).setValue(body.image);
+        if (body.video !== undefined) sheet.getRange(rowNum, 10).setValue(body.video);
+        if (body.desc !== undefined) sheet.getRange(rowNum, 11).setValue(body.desc);
+        if (body.lat !== undefined) sheet.getRange(rowNum, 12).setValue(body.lat);
+        if (body.lng !== undefined) sheet.getRange(rowNum, 13).setValue(body.lng);
+        if (body.openTime !== undefined) sheet.getRange(rowNum, 14).setValue(body.openTime);
+        if (body.closeTime !== undefined) sheet.getRange(rowNum, 15).setValue(body.closeTime);
+        if (body.storeStatus !== undefined) sheet.getRange(rowNum, 16).setValue(body.storeStatus);
+        break;
+      }
+    }
+    return jsonResponse({ status: "success" });
+  }
+
+  if (action === "deleteProduct") {
+    const sheet = ss.getSheetByName("Products");
+    const rows = sheet.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0]) === String(body.id)) {
+        sheet.deleteRow(i + 1);
+        break;
+      }
+    }
+    return jsonResponse({ status: "success" });
+  }
+
+  if (action === "createOrder") {
+    const isCod = String(body.payment || "").toUpperCase().indexOf("COD") !== -1;
+    const payStatus = isCod ? "COD" : "Belum Lunas";
+    ss.getSheetByName("Orders").appendRow([
+      body.id, body.buyerUsername, body.buyerName, body.buyerWa,
+      body.itemsSummary, body.total, body.payment, body.address,
+      "Dikemas", body.date, payStatus, "", body.buyerLat || "", body.buyerLng || ""
+    ]);
+    return jsonResponse({ status: "success", statusPesanan: "Dikemas", statusBayar: payStatus });
+  }
+
+  if (action === "updateOrderStatus") {
+    const sheet = ss.getSheetByName("Orders");
+    const rows = sheet.getDataRange().getValues();
+
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0]) === String(body.id)) {
+        const rowNum = i + 1;
+        const currentStatus = String(rows[i][8] || "Dikemas").trim();
+        const payStatus = String(rows[i][10] || "").trim().toLowerCase();
+        const isPaidOrCod = payStatus === "lunas" || payStatus === "cod";
+        const assignedDriver = String(rows[i][11] || "").trim();
+
+        if (body.role === "courier") {
+          const matchedDriver = findKurirByPass(body.kurirPass);
+          if (!matchedDriver) {
+            return jsonResponse({ status: "error", message: "Sandi driver tidak valid." });
+          }
+
+          if (body.status === "Diklaim") {
+            if (currentStatus !== "Dikemas") {
+              return jsonResponse({ status: "error", message: "Pesanan tidak lagi berstatus Dikemas." });
+            }
+            if (assignedDriver && assignedDriver !== matchedDriver.driver) {
+              return jsonResponse({ status: "error", message: "Pesanan sudah diklaim oleh kurir lain." });
+            }
+            sheet.getRange(rowNum, 9).setValue("Diklaim");
+            sheet.getRange(rowNum, 12).setValue(matchedDriver.driver);
+            const driverLabel = body.driverNote ? `${matchedDriver.driver} (${body.driverNote})` : matchedDriver.driver;
+            logKurirAction(ss, rows[i], driverLabel, "Diklaim");
+            return jsonResponse({ status: "success", statusPesanan: "Diklaim", driverName: matchedDriver.driver });
+          }
+
+          if (assignedDriver && assignedDriver !== matchedDriver.driver) {
+            return jsonResponse({ status: "error", message: "Pesanan ini milik kurir lain." });
+          }
+
+          if (body.status === "Diambil") {
+            if (!isPaidOrCod) {
+              return jsonResponse({ status: "error", message: "Pembayaran belum Lunas / COD." });
+            }
+            if (currentStatus !== "Diklaim" && currentStatus !== "Dikemas") {
+              return jsonResponse({ status: "error", message: "Status pesanan tidak sesuai untuk diambil." });
+            }
+            sheet.getRange(rowNum, 9).setValue("Diambil");
+            sheet.getRange(rowNum, 12).setValue(matchedDriver.driver);
+            const driverLabel = body.driverNote ? `${matchedDriver.driver} (${body.driverNote})` : matchedDriver.driver;
+            logKurirAction(ss, rows[i], driverLabel, "Diambil");
+            return jsonResponse({ status: "success", statusPesanan: "Diambil", driverName: matchedDriver.driver });
+          }
+
+          if (body.status === "Dikirim") {
+            if (!isPaidOrCod) {
+              return jsonResponse({ status: "error", message: "Pembayaran belum Lunas / COD." });
+            }
+            if (currentStatus !== "Diambil" && currentStatus !== "Diklaim") {
+              return jsonResponse({ status: "error", message: "Pesanan harus Diambil terlebih dahulu." });
+            }
+            sheet.getRange(rowNum, 9).setValue("Dikirim");
+            sheet.getRange(rowNum, 12).setValue(matchedDriver.driver);
+            const driverLabel = body.driverNote ? `${matchedDriver.driver} (${body.driverNote})` : matchedDriver.driver;
+            logKurirAction(ss, rows[i], driverLabel, "Dikirim");
+            return jsonResponse({ status: "success", statusPesanan: "Dikirim", driverName: matchedDriver.driver });
+          }
+
+          if (body.status === "Selesai") {
+            if (!isPaidOrCod) {
+              return jsonResponse({ status: "error", message: "Pembayaran belum Lunas / COD." });
+            }
+            if (currentStatus !== "Dikirim") {
+              return jsonResponse({ status: "error", message: "Pesanan hanya bisa diselesaikan setelah Dikirim." });
+            }
+            sheet.getRange(rowNum, 9).setValue("Selesai");
+            sheet.getRange(rowNum, 12).setValue(matchedDriver.driver);
+            const driverLabel = body.driverNote ? `${matchedDriver.driver} (${body.driverNote})` : matchedDriver.driver;
+            logKurirAction(ss, rows[i], driverLabel, "Selesai (Pesanan Diterima)");
+            return jsonResponse({ status: "success", statusPesanan: "Selesai", driverName: matchedDriver.driver });
+          }
+        }
+
+        if (body.status === "Selesai" && body.role === "buyer") {
+          if (currentStatus === "Dikirim" && isPaidOrCod) {
+            sheet.getRange(rowNum, 9).setValue("Selesai");
+            logKurirAction(ss, rows[i], assignedDriver || "Pembeli", "Selesai (Diterima Pembeli)");
+            return jsonResponse({ status: "success", statusPesanan: "Selesai" });
+          }
+          return jsonResponse({ status: "error", message: "Pesanan hanya bisa diselesaikan setelah Dikirim." });
+        }
+
+        return jsonResponse({ status: "error", message: "Akses perubahan status ditolak." });
+      }
+    }
+    return jsonResponse({ status: "error", message: "Pesanan tidak ditemukan" });
+  }
+
+  if (action === "sendMessage") {
+    ss.getSheetByName("Messages").appendRow([
+      body.id, body.username, body.senderName, body.wa, body.senderRole, body.text, body.time
+    ]);
+    return jsonResponse({ status: "success" });
+  }
+
+  if (action === "updateProfile") {
+    const sheet = ss.getSheetByName("Users");
+    const rows = sheet.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][2]) === String(body.username)) {
+        sheet.getRange(i + 1, 2).setValue(body.fullname);
+        sheet.getRange(i + 1, 4).setValue(body.email);
+        sheet.getRange(i + 1, 5).setValue(body.wa);
+        sheet.getRange(i + 1, 7).setValue(body.address);
+        break;
+      }
+    }
+    return jsonResponse({ status: "success" });
+  }
+
+  return jsonResponse({ status: "error", message: "Aksi POST tidak dikenal" });
+}
+
+function logKurirAction(ss, orderRow, driverName, statusLabel) {
+  let kurirSheet = ss.getSheetByName("Kurir");
+  if (!kurirSheet) {
+    setupDatabaseSheets();
+    kurirSheet = ss.getSheetByName("Kurir");
+  }
+  const waktu = Utilities.formatDate(new Date(), "Asia/Jakarta", "dd/MM/yyyy HH:mm:ss");
+  kurirSheet.appendRow([
+    "LOG-" + Date.now(),
+    orderRow[0],
+    driverName || "Kurir",
+    orderRow[2],
+    orderRow[3],
+    orderRow[7],
+    orderRow[4],
+    orderRow[5],
+    orderRow[6],
+    statusLabel,
+    waktu
+  ]);
+}
+
+function onEdit(e) {
+  if (!e || !e.source || !e.range) return;
+  const sh = e.source.getActiveSheet();
+  if (sh.getName() !== "Orders") return;
+  const row = e.range.getRow();
+  if (row <= 1) return;
+
+  const payStatus = String(sh.getRange(row, 11).getValue()).trim().toLowerCase();
+  const statusCell = sh.getRange(row, 9);
+  const currentStatus = String(statusCell.getValue()).trim();
+
+  if (payStatus !== "lunas" && payStatus !== "cod" && (currentStatus === "Diambil" || currentStatus === "Dikirim" || currentStatus === "Selesai")) {
+    statusCell.setValue("Diklaim");
+    return;
+  }
+
+  if (e.range.getColumn() === 9 && (currentStatus === "Diklaim" || currentStatus === "Diambil" || currentStatus === "Dikirim" || currentStatus === "Selesai")) {
+    const orderRow = sh.getRange(row, 1, 1, 12).getValues()[0];
+    const driverName = String(orderRow[11] || "").trim() || "Admin/Sheet";
+    logKurirAction(e.source, orderRow, driverName, currentStatus + " (Update Sheet)");
+  }
+}
+
+function getSettings() {
+  const rows = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Settings").getDataRange().getValues();
+  const cfg = {};
+  for (let i = 1; i < rows.length; i++) {
+    const key = String(rows[i][0] || "").trim();
+    const val = String(rows[i][1] ?? "").trim();
+    if (key && val !== "") {
+      cfg[key] = val;
+    }
+  }
+  return cfg;
+}
+
+function getProducts() {
+  const rows = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Products").getDataRange().getValues();
+  return rows.slice(1).filter(r => String(r[0] || r[3] || "").trim() !== "").map(r => ({
+    id: r[0], owner: r[1], category: r[2], name: r[3], merchant: r[4],
+    price: Number(r[5]), stock: Number(r[6]), wa: String(r[7]),
+    image: r[8], video: r[9], desc: r[10],
+    lat: r[11] !== undefined ? String(r[11]) : "",
+    lng: r[12] !== undefined ? String(r[12]) : "",
+    openTime: r[13] ? String(r[13]) : "08:00",
+    closeTime: r[14] ? String(r[14]) : "21:00",
+    storeStatus: r[15] ? String(r[15]) : "Buka"
+  })).reverse();
+}
+
+function getOrders() {
+  const rows = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Orders").getDataRange().getValues();
+  return rows.slice(1).filter(r => String(r[0] || "").trim() !== "").map(r => {
+    const payStatus = r[10] || (String(r[6]).toUpperCase().indexOf("COD") !== -1 ? "COD" : "Belum Lunas");
+    const isPaidOrCod = String(payStatus).toLowerCase() === "lunas" || String(payStatus).toLowerCase() === "cod";
+    const rawStatus = String(r[8] || "Dikemas").trim();
+    const status = (!isPaidOrCod && (rawStatus === "Diambil" || rawStatus === "Dikirim" || rawStatus === "Selesai")) ? "Diklaim" : rawStatus;
+    return {
+      id: r[0], buyerUsername: r[1], buyerName: r[2], buyerWa: String(r[3]),
+      itemsSummary: r[4], total: Number(r[5]), payment: r[6], address: r[7],
+      status: status, date: r[9], paymentStatus: payStatus,
+      assignedDriver: r[11] ? String(r[11]).trim() : "",
+      buyerLat: r[12] !== undefined ? String(r[12]) : "",
+      buyerLng: r[13] !== undefined ? String(r[13]) : ""
+    };
+  }).reverse();
+}
+
+function getKurirLogs() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Kurir");
+  if (!sheet) return [];
+  const rows = sheet.getDataRange().getValues();
+  return rows.slice(1).filter(r => String(r[0] || r[1] || "").trim() !== "").map(r => ({
+    idLog: r[0],
+    orderId: r[1],
+    driverName: r[2],
+    buyerName: r[3],
+    buyerWa: String(r[4]),
+    address: r[5],
+    itemsSummary: r[6],
+    total: Number(r[7]),
+    payment: r[8],
+    status: r[9],
+    time: r[10]
+  })).reverse();
+}
+
+function getMessages() {
+  const rows = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Messages").getDataRange().getValues();
+  return rows.slice(1).map(r => ({
+    id: r[0], username: r[1], senderName: r[2], wa: String(r[3]),
+    senderRole: r[4], text: r[5], time: r[6]
+  }));
+}
+
+function jsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}

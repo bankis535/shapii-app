@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Shapii — Ekosistem Niaga & Jasa Digital</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="apple-touch-icon" href="/logo.png" />
+  <meta name="theme-color" content="#22d3ee" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#060913; --card:rgba(13,19,38,0.9); --cyan:#22d3ee; --purple:#a855f7; --emerald:#34d399; }
+    *,*::before,*::after { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; padding:0; min-height:100vh; background:var(--bg); color:#e2e8f0; font-family:'Plus Jakarta Sans',sans-serif; display:flex; flex-direction:column; overflow-x:hidden;
+      background-image:linear-gradient(to right,rgba(0,240,255,.05) 1px,transparent 1px),linear-gradient(to bottom,rgba(0,240,255,.05) 1px,transparent 1px); background-size:28px 28px; }
+    button,input,select,textarea { font-family:inherit; }
+    button { cursor:pointer; }
+    a { text-decoration:none; }
+    input:focus,select:focus,textarea:focus { outline:none; border-color:var(--cyan); }
+    .font-tech { font-family:'Orbitron',sans-serif; }
+    .font-mono { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; }
+    .glass { background:var(--card); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid rgba(0,240,255,.18); }
+    .neon-border { border:1px solid rgba(0,240,255,.4); box-shadow:0 0 15px rgba(0,240,255,.12); }
+    .btn-neon { background:linear-gradient(135deg,#00f0ff 0%,#3b82f6 50%,#8b5cf6 100%); color:#030712; font-weight:700; border:none; transition:transform .2s; }
+    .btn-neon:active { transform:scale(.97); }
+    .grad-text { background:linear-gradient(to right,#22d3ee,#60a5fa,#a855f7); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .hidden { display:none !important; }
+    @keyframes spinRadar { to { transform:rotate(360deg); } }
+    @keyframes pulseRing { 0%,100%{transform:scale(.95);opacity:.5;} 50%{transform:scale(1.05);opacity:1;} }
+    @keyframes marquee { 0%{transform:translateX(100%);} 100%{transform:translateX(-100%);} }
+    .radar-sweep { animation:spinRadar 2s linear infinite; }
+    .radar-pulse { animation:pulseRing 2s ease-in-out infinite; }
+    .animate-marquee { display:inline-block; white-space:nowrap; animation:marquee 18s linear infinite; }
+    ::-webkit-scrollbar { width:4px; height:4px; }
+    ::-webkit-scrollbar-track { background:#060913; }
+    ::-webkit-scrollbar-thumb { background:#1e293b; border-radius:4px; }
+
+    .wrap { max-width:48rem; width:100%; margin:0 auto; padding:12px 14px; }
+    .row { display:flex; align-items:center; }
+    .between { display:flex; align-items:center; justify-content:space-between; }
+    .col { display:flex; flex-direction:column; }
+    .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    .prod-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+    @media(min-width:640px){ .prod-grid{ grid-template-columns:repeat(3,1fr); } }
+    .field-lbl { display:block; font-size:11px; font-weight:600; color:#67e8f9; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
+    .field-inp { width:100%; padding:9px 12px; border-radius:12px; background:rgba(15,23,42,.92); border:1px solid rgba(51,65,85,.85); color:#fff; font-size:13px; }
+    .pill { padding:6px 14px; border-radius:12px; font-size:12px; font-weight:600; background:rgba(15,23,42,.9); color:#94a3b8; border:1px solid #1e293b; flex-shrink:0; }
+    .pill.active { background:rgba(6,182,212,.2); color:#67e8f9; border-color:rgba(34,211,238,.5); font-weight:700; }
+    .modal-bg { position:fixed; inset:0; z-index:50; background:rgba(2,6,23,.82); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:12px; }
+    .nav-bar { position:fixed; bottom:0; left:0; right:0; z-index:40; padding:6px 6px; border-top:1px solid rgba(6,182,212,.25); }
+    .nav-grid { max-width:48rem; margin:0 auto; display:grid; grid-template-columns:repeat(5,1fr); gap:2px; }
+    .nav-btn { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:6px 0; border-radius:12px; background:transparent; border:none; color:#94a3b8; font-size:9px; font-weight:600; }
+    .nav-btn.active { background:rgba(6,182,212,.15); color:#67e8f9; font-weight:700; }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="hidden glass" style="position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:100;padding:10px 16px;border-radius:12px;border-color:rgba(34,211,238,.5);font-size:12px;font-weight:600;color:#a5f3fc;box-shadow:0 10px 20px rgba(0,0,0,.4);"></div>
+
+  <!-- 1. LOADING TECH (TAMPIL PERTAMA KALI) -->
+  <section id="loading-screen" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;">
+    <div style="position:relative;width:184px;height:184px;display:flex;align-items:center;justify-content:center;margin-bottom:22px;">
+      <div class="radar-pulse" style="position:absolute;inset:0;border-radius:50%;border:2px solid rgba(6,182,212,.3);"></div>
+      <div style="position:absolute;inset:12px;border-radius:50%;border:1px dashed rgba(168,85,247,.5);"></div>
+      <div class="radar-sweep" style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(0,240,255,.35) 0deg,transparent 70deg);"></div>
+      <div style="position:relative;z-index:10;width:104px;height:104px;border-radius:50%;background:rgba(2,6,23,.95);border:1px solid rgba(34,211,238,.45);box-shadow:0 0 25px rgba(0,240,255,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;">
+        <img src="/logo.png" alt="Logo SHAPII" style="width:52px;height:52px;object-fit:contain;border-radius:12px;margin-bottom:2px;" />
+        <span id="load-percent" class="font-tech" style="font-size:14px;font-weight:900;color:#67e8f9;">0%</span>
+      </div>
+    </div>
+    <h2 class="font-tech" style="margin:0;font-size:16px;letter-spacing:.1em;color:#fff;">MEMUAT SISTEM SHAPII</h2>
+    <p id="load-status-text" class="font-mono" style="margin:6px 0 0;font-size:12px;color:#22d3ee;">Menyiapkan konfigurasi & sesi aplikasi...</p>
+    <div style="width:100%;max-width:20rem;height:8px;background:#0f172a;border-radius:99px;overflow:hidden;border:1px solid #1e293b;margin-top:16px;">
+      <div id="load-bar" style="height:100%;width:0%;background:linear-gradient(to right,#22d3ee,#3b82f6,#a855f7);transition:width .15s;"></div>
+    </div>
+    <div class="font-mono" style="width:100%;max-width:20rem;margin-top:18px;padding:12px;border-radius:12px;background:rgba(2,6,23,.85);border:1px solid #1e293b;text-align:left;font-size:10px;color:#94a3b8;line-height:1.6;">
+      <div id="log-line-1" style="color:#34d399;">&gt; [OK] Protokol keamanan aktif</div>
+      <div id="log-line-2">&gt; [..] Menyiapkan katalog & jam buka toko</div>
+      <div id="log-line-3">&gt; [..] Sinkronisasi Settings, QRIS & ongkir GPS</div>
+    </div>
+  </section>
+
+  <!-- 2. AUTENTIKASI (SIGN IN / SIGN UP) -->
+  <section id="auth-screen" class="hidden" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;">
+    <div class="glass neon-border" style="width:100%;max-width:28rem;border-radius:16px;padding:24px;">
+      <div style="text-align:center;margin-bottom:22px;">
+        <div style="display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:18px;background:rgba(6,182,212,.1);border:1px solid rgba(34,211,238,.4);margin-bottom:10px;overflow:hidden;">
+          <img src="/logo.png" alt="Logo SHAPII" style="width:100%;height:100%;object-fit:cover;" />
+        </div>
+        <h1 class="font-tech grad-text" style="margin:0;font-size:24px;font-weight:900;letter-spacing:.06em;">SHAPII</h1>
+        <p style="margin:4px 0 0;font-size:12px;color:#94a3b8;">Niaga & Jasa Digital Terpadu</p>
+      </div>
+
+      <div class="grid-2" style="padding:4px;background:rgba(15,23,42,.9);border-radius:12px;border:1px solid #1e293b;margin-bottom:18px;">
+        <button id="tab-signin" onclick="switchAuthTab('signin')" class="pill active" style="border-radius:8px;padding:8px;">SIGN IN</button>
+        <button id="tab-signup" onclick="switchAuthTab('signup')" class="pill" style="border:none;background:transparent;padding:8px;">SIGN UP</button>
+      </div>
+
+      <form id="form-signin" onsubmit="handleSignIn(event)" class="col" style="gap:14px;">
+        <div>
+          <label class="field-lbl">Username atau E-mail</label>
+          <input type="text" id="login-identity" required placeholder="Masukkan username / email" class="field-inp" />
+        </div>
+        <div>
+          <label class="field-lbl">Kata Sandi</label>
+          <div style="position:relative;">
+            <input type="password" id="login-password" required placeholder="••••••••" class="field-inp" style="padding-right:52px;" />
+            <button type="button" onclick="togglePass('login-password')" style="position:absolute;right:12px;top:10px;background:transparent;border:none;color:#94a3b8;font-size:12px;">Lihat</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-neon font-tech" style="width:100%;padding:12px;border-radius:12px;font-size:12px;letter-spacing:.1em;margin-top:4px;">MASUK KE SHAPII</button>
+      </form>
+
+      <form id="form-signup" onsubmit="handleSignUp(event)" class="col hidden" style="gap:12px;">
+        <div>
+          <label class="field-lbl">Nama Lengkap</label>
+          <input type="text" id="reg-fullname" required placeholder="Contoh: Budi Santoso" class="field-inp" />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="field-lbl">Username</label>
+            <input type="text" id="reg-username" required placeholder="budisantoso" class="field-inp" />
+          </div>
+          <div>
+            <label class="field-lbl">Nomor WhatsApp</label>
+            <div class="row">
+              <span style="padding:9px 10px;background:#1e293b;border:1px solid #334155;border-right:none;border-radius:12px 0 0 12px;font-size:12px;color:#22d3ee;font-weight:700;">+62</span>
+              <input type="tel" id="reg-wa" required placeholder="8123456789" class="field-inp" style="border-radius:0 12px 12px 0;" />
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="field-lbl">E-mail</label>
+          <input type="email" id="reg-email" required placeholder="nama@email.com" class="field-inp" />
+        </div>
+        <div>
+          <label class="field-lbl">Kata Sandi</label>
+          <div style="position:relative;">
+            <input type="password" id="reg-password" required placeholder="Minimal 6 karakter" class="field-inp" style="padding-right:52px;" />
+            <button type="button" onclick="togglePass('reg-password')" style="position:absolute;right:12px;top:10px;background:transparent;border:none;color:#94a3b8;font-size:12px;">Lihat</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-neon font-tech" style="width:100%;padding:12px;border-radius:12px;font-size:12px;letter-spacing:.1em;margin-top:4px;">DAFTAR & MULAI</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 3. DASHBOARD UTAMA -->
+  <div id="app-dashboard" class="hidden" style="flex:1;display:flex;flex-direction:column;padding-bottom:76px;">
+    <header class="glass" style="position:sticky;top:0;z-index:40;border-bottom:1px solid rgba(6,182,212,.2);padding:10px 14px;">
+      <div class="row" style="max-width:48rem;margin:0 auto;gap:10px;">
+        <div class="row" style="gap:7px;flex-shrink:0;">
+          <div style="width:34px;height:34px;border-radius:9px;background:rgba(6,182,212,.15);border:1px solid rgba(34,211,238,.4);display:flex;align-items:center;justify-content:center;overflow:hidden;">
+            <img src="/logo.png" alt="Logo SHAPII" style="width:100%;height:100%;object-fit:cover;" />
+          </div>
+          <span class="font-tech" style="font-weight:700;font-size:14px;color:#fff;">SHAPII</span>
+        </div>
+
+        <div style="position:relative;flex:1;">
+          <input type="text" id="search-input" oninput="renderProducts()" placeholder="Cari produk UMKM atau jasa..." class="field-inp" style="padding:7px 12px 7px 30px;font-size:12px;" />
+          <svg width="14" height="14" fill="none" stroke="#94a3b8" viewBox="0 0 24 24" style="position:absolute;left:10px;top:9px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+
+        <button onclick="openCartModal()" style="position:relative;padding:8px;border-radius:12px;background:rgba(15,23,42,.9);border:1px solid #334155;color:#67e8f9;">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          <span id="cart-badge" style="position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#22d3ee;color:#020617;font-weight:700;font-size:10px;display:flex;align-items:center;justify-content:center;">0</span>
+        </button>
+
+        <button onclick="openModal('modal-admin-chat')" title="Pesan ke Admin" style="position:relative;padding:8px;border-radius:12px;background:rgba(15,23,42,.9);border:1px solid rgba(168,85,247,.45);color:#d8b4fe;">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+          <span style="position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#34d399;"></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="wrap col" style="gap:16px;">
+      <!-- TAB HOME -->
+      <div id="view-home" class="col" style="gap:16px;">
+        <div style="overflow:hidden;border-radius:12px;background:rgba(8,51,68,.45);border:1px solid rgba(6,182,212,.3);padding:6px 12px;">
+          <div id="marquee-text" class="animate-marquee" style="font-size:11px;font-weight:500;color:#67e8f9;">
+            🚀 Selamat datang di SHAPII — Dukung produk UMKM lokal & layanan jasa terpercaya!
+          </div>
+        </div>
+
+        <div class="glass neon-border" style="border-radius:16px;overflow:hidden;">
+          <div id="featured-media-container" style="position:relative;aspect-ratio:16/9;background:#020617;">
+            <video id="featured-video" style="width:100%;height:100%;object-fit:cover;" controls playsinline></video>
+            <div class="font-tech" style="position:absolute;top:10px;left:10px;padding:4px 10px;border-radius:8px;background:rgba(2,6,23,.82);border:1px solid rgba(34,211,238,.4);font-size:10px;color:#67e8f9;">VIDEO SOROTAN UMKM</div>
+          </div>
+          <div class="between" style="padding:12px 14px;gap:10px;">
+            <div style="min-width:0;">
+              <h3 id="featured-video-title" style="margin:0;font-size:14px;font-weight:700;color:#fff;">Video 1</h3>
+              <p id="featured-video-desc" style="margin:2px 0 0;font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Deskripsi video sorotan UMKM.</p>
+            </div>
+            <div class="row" style="gap:5px;flex-shrink:0;">
+              <button onclick="switchFeaturedVideo(0)" id="btn-vid-0" class="pill active" style="padding:6px 8px;font-size:10px;">Vid 1</button>
+              <button onclick="switchFeaturedVideo(1)" id="btn-vid-1" class="pill" style="padding:6px 8px;font-size:10px;">Vid 2</button>
+              <button onclick="switchFeaturedVideo(2)" id="btn-vid-2" class="pill" style="padding:6px 8px;font-size:10px;">Vid 3</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row" style="gap:8px;overflow-x:auto;padding-bottom:2px;">
+          <button onclick="setCategoryFilter('Semua')" id="cat-Semua" class="pill active">Semua</button>
+          <button onclick="setCategoryFilter('Barang')" id="cat-Barang" class="pill">Produk Barang</button>
+          <button onclick="setCategoryFilter('Jasa')" id="cat-Jasa" class="pill">Layanan Jasa</button>
+        </div>
+
+        <div id="product-grid" class="prod-grid"></div>
+      </div>
+
+      <!-- TAB MERCHANT -->
+      <div id="view-merchant" class="col hidden" style="gap:16px;">
+        <div class="glass neon-border" style="border-radius:16px;padding:16px;">
+          <h2 class="font-tech" style="margin:0 0 4px;font-size:14px;color:#67e8f9;letter-spacing:.05em;">DAFTARKAN PRODUK / JASA UMKM</h2>
+          <p style="margin:0 0 14px;font-size:12px;color:#94a3b8;">Publikasikan barang dagangan atau keahlian jasa Anda ke etalase utama Shapii.</p>
+
+          <form onsubmit="handleAddProduct(event)" class="col" style="gap:12px;">
+            <div class="grid-2">
+              <div>
+                <label class="field-lbl" style="color:#cbd5e1;">Kategori</label>
+                <select id="prod-category" class="field-inp" style="font-size:12px;">
+                  <option value="Barang">Produk Barang</option>
+                  <option value="Jasa">Layanan Jasa</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-lbl" style="color:#cbd5e1;">Nama Toko / Usaha</label>
+                <input type="text" id="prod-merchant" required placeholder="Contoh: Warung Digital" class="field-inp" style="font-size:12px;" />
+              </div>
+            </div>
+            <div>
+              <label class="field-lbl" style="color:#cbd5e1;">Nama Produk atau Jasa</label>
+              <input type="text" id="prod-name" required placeholder="Contoh: Keripik Pisang Cokelat / Jasa Servis AC" class="field-inp" style="font-size:12px;" />
+            </div>
+            <div class="grid-3">
+              <div>
+                <label class="field-lbl" style="color:#cbd5e1;">Harga (Rp)</label>
+                <input type="number" id="prod-price" required min="500" placeholder="25000" class="field-inp" style="font-size:12px;" />
+              </div>
+              <div>
+                <label class="field-lbl" style="color:#cbd5e1;">Stok / Slot</label>
+                <input type="number" id="prod-stock" required min="1" value="10" class="field-inp" style="font-size:12px;" />
+              </div>
+              <div>
+                <label class="field-lbl" style="color:#cbd5e1;">WhatsApp</label>
+                <input type="tel" id="prod-wa" required placeholder="62812..." class="field-inp" style="font-size:12px;" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="field-lbl" style="color:#cbd5e1;">URL Gambar Produk</label>
+                <input type="url" id="prod-image" placeholder="https://..." class="field-inp" style="font-size:12px;" />
+              </div>
+              <div>
+                <label class="field-lbl" style="color:#cbd5e1;">URL Video Promosi (Opsional)</label>
+                <input type="url" id="prod-video" placeholder="https://...mp4" class="field-inp" style="font-size:12px;" />
+              </div>
+            </div>
+
+            <!-- KOORDINAT TOKO (WAJIB) + MANUAL LAT LNG -->
+            <div style="padding:12px;border-radius:12px;background:rgba(15,23,42,.92);border:1px solid rgba(34,211,238,.35);">
+              <div class="between" style="gap:8px;margin-bottom:8px;">
+                <span style="font-size:11px;font-weight:700;color:#67e8f9;">KOORDINAT TOKO (WAJIB)</span>
+                <button type="button" onclick="detectMerchantGps()" style="padding:5px 10px;border-radius:8px;background:rgba(34,211,238,.18);border:1px solid rgba(34,211,238,.5);color:#67e8f9;font-size:10px;font-weight:700;">📍 Ambil Koordinat Toko</button>
+              </div>
+              <div class="grid-2">
+                <div>
+                  <label class="field-lbl" style="color:#94a3b8;">Latitude Toko (Wajib)</label>
+                  <input type="text" id="prod-lat" required placeholder="-6.914744" class="field-inp" style="font-size:12px;" />
+                </div>
+                <div>
+                  <label class="field-lbl" style="color:#94a3b8;">Longitude Toko (Wajib)</label>
+                  <input type="text" id="prod-lng" required placeholder="109.726376" class="field-inp" style="font-size:12px;" />
+                </div>
+              </div>
+            </div>
+
+            <!-- JAM BUKA / TUTUP & STATUS TOKO AWAL -->
+            <div class="grid-3">
+              <div>
+                <label class="field-lbl" style="color:#cbd5e1;">Jam Buka</label>
+                <input type="time" id="prod-open-time" value="08:00" class="field-inp" style="font-size:12px;" />
+              </div>
+              <div>
+                <label class="field-lbl" style="color:#cbd5e1;">Jam Tutup</label>
+                <input type="time" id="prod-close-time" value="21:00" class="field-inp" style="font-size:12px;" />
+              </div>
+              <div>
+                <label class="field-lbl" style="color:#cbd5e1;">Status Toko</label>
+                <select id="prod-store-status" class="field-inp" style="font-size:12px;">
+                  <option value="Buka">Buka</option>
+                  <option value="Tutup">Tutup</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="field-lbl" style="color:#cbd5e1;">Deskripsi Lengkap</label>
+              <textarea id="prod-desc" rows="2" required placeholder="Jelaskan keunggulan produk atau detail layanan jasa Anda..." class="field-inp" style="font-size:12px;"></textarea>
+            </div>
+            <button type="submit" class="btn-neon font-tech" style="width:100%;padding:10px;border-radius:12px;font-size:12px;letter-spacing:.05em;">+ PUBLIKASIKAN KE ETALASE</button>
+          </form>
+        </div>
+
+        <!-- PENGATURAN PENJUAL & ETALASE TOKO SAYA -->
+        <div class="glass neon-border" style="border-radius:16px;padding:16px;">
+          <div class="between" style="gap:8px;margin-bottom:10px;">
+            <div>
+              <h3 class="font-tech" style="margin:0;font-size:12px;color:#67e8f9;letter-spacing:.05em;">ETALASE TOKO SAYA & PENGATURAN PENJUAL</h3>
+              <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;">Atur tampilan, harga, stok, deskripsi, dan jam buka/tutup toko yang tersambung ke katalog Home.</p>
+            </div>
+          </div>
+          <div id="my-merchant-list" class="col" style="gap:12px;"></div>
+        </div>
+      </div>
+
+      <!-- TAB CHECKOUT (PEMBELI) -->
+      <div id="view-checkout" class="col hidden" style="gap:16px;">
+        <div class="glass neon-border" style="border-radius:16px;padding:16px;">
+          <div class="between" style="gap:8px;margin-bottom:4px;">
+            <h2 class="font-tech" style="margin:0;font-size:14px;color:#67e8f9;letter-spacing:.05em;">PELACAKAN STATUS PESANAN</h2>
+            <button onclick="refreshOrdersFromSheet()" style="padding:5px 10px;border-radius:8px;background:rgba(6,182,212,.15);border:1px solid rgba(34,211,238,.4);color:#67e8f9;font-size:10px;font-weight:700;">↻ Cek Status</button>
+          </div>
+          <p style="margin:0 0 12px;font-size:12px;color:#94a3b8;">Pantau proses pesanan Anda: <b>Dikemas / Diklaim → Diambil → Dikirim → Selesai</b>.</p>
+          <div class="row" style="gap:6px;overflow-x:auto;padding-bottom:2px;">
+            <button onclick="setOrderFilter('Semua')" id="ord-Semua" class="pill active" style="font-size:11px;padding:6px 12px;">Semua</button>
+            <button onclick="setOrderFilter('Dikemas')" id="ord-Dikemas" class="pill" style="font-size:11px;padding:6px 12px;">Dikemas</button>
+            <button onclick="setOrderFilter('Diklaim')" id="ord-Diklaim" class="pill" style="font-size:11px;padding:6px 12px;">Diklaim</button>
+            <button onclick="setOrderFilter('Diambil')" id="ord-Diambil" class="pill" style="font-size:11px;padding:6px 12px;">Diambil</button>
+            <button onclick="setOrderFilter('Dikirim')" id="ord-Dikirim" class="pill" style="font-size:11px;padding:6px 12px;">Dikirim</button>
+            <button onclick="setOrderFilter('Selesai')" id="ord-Selesai" class="pill" style="font-size:11px;padding:6px 12px;">Selesai</button>
+          </div>
+        </div>
+        <div id="orders-list" class="col" style="gap:12px;"></div>
+      </div>
+
+      <!-- TAB KURIR -->
+      <div id="view-kurir" class="col hidden" style="gap:16px;">
+        <div id="kurir-lock-screen" class="glass neon-border col" style="border-radius:16px;padding:22px;gap:12px;text-align:center;">
+          <div style="width:48px;height:48px;border-radius:14px;background:rgba(16,185,129,.15);border:1px solid rgba(52,211,153,.4);display:flex;align-items:center;justify-content:center;margin:0 auto;">
+            <svg width="24" height="24" fill="none" stroke="#34d399" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          </div>
+          <h2 class="font-tech" style="margin:0;font-size:14px;color:#34d399;letter-spacing:.05em;">LOGIN DRIVER KURIR</h2>
+          <p style="margin:0;font-size:12px;color:#94a3b8;">Masukkan sandi driver Anda (terdaftar di <b>Settings → kurirPass</b>) untuk membuka tugas pengiriman.</p>
+          <form onsubmit="unlockKurirPanel(event)" class="col" style="gap:10px;max-width:20rem;width:100%;margin:4px auto 0;">
+            <input type="password" id="kurir-pass-input" required placeholder="Masukkan sandi driver..." class="field-inp" style="text-align:center;" />
+            <button type="submit" class="btn-neon font-tech" style="padding:10px;border-radius:12px;font-size:11px;letter-spacing:.08em;">MASUK PANEL KURIR</button>
+          </form>
+        </div>
+
+        <div id="kurir-unlocked-panel" class="col hidden" style="gap:16px;">
+          <div class="glass neon-border col" style="border-radius:16px;padding:16px;gap:12px;">
+            <div class="between" style="gap:8px;">
+              <div>
+                <h2 class="font-tech" style="margin:0;font-size:14px;color:#34d399;letter-spacing:.05em;">OPERASIONAL KURIR</h2>
+                <p style="margin:2px 0 0;font-size:11px;color:#cbd5e1;">Driver aktif: <b id="kurir-active-driver" style="color:#67e8f9;">-</b> • Hanya melihat orderan yang Anda klaim + pesanan baru belum diklaim.</p>
+              </div>
+              <div class="row" style="gap:6px;flex-shrink:0;">
+                <button onclick="refreshOrdersFromSheet()" style="padding:5px 10px;border-radius:8px;background:rgba(16,185,129,.15);border:1px solid rgba(52,211,153,.4);color:#6ee7b7;font-size:10px;font-weight:700;">↻ Refresh</button>
+                <button onclick="lockKurirPanel()" style="padding:5px 10px;border-radius:8px;background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.4);color:#fda4af;font-size:10px;font-weight:700;">Kunci</button>
+              </div>
+            </div>
+
+            <div class="grid-4" style="text-align:center;">
+              <div style="padding:8px 4px;border-radius:10px;background:rgba(15,23,42,.9);border:1px solid #1e293b;">
+                <div id="kur-stat-dikemas" class="font-tech" style="font-size:14px;font-weight:700;color:#fbbf24;">0</div>
+                <div style="font-size:9px;color:#94a3b8;">Baru (Dikemas)</div>
+              </div>
+              <div style="padding:8px 4px;border-radius:10px;background:rgba(15,23,42,.9);border:1px solid #1e293b;">
+                <div id="kur-stat-diambil" class="font-tech" style="font-size:14px;font-weight:700;color:#c084fc;">0</div>
+                <div style="font-size:9px;color:#94a3b8;">Diklaim/Diambil</div>
+              </div>
+              <div style="padding:8px 4px;border-radius:10px;background:rgba(15,23,42,.9);border:1px solid #1e293b;">
+                <div id="kur-stat-dikirim" class="font-tech" style="font-size:14px;font-weight:700;color:#67e8f9;">0</div>
+                <div style="font-size:9px;color:#94a3b8;">Dikirim</div>
+              </div>
+              <div style="padding:8px 4px;border-radius:10px;background:rgba(15,23,42,.9);border:1px solid #1e293b;">
+                <div id="kur-stat-selesai" class="font-tech" style="font-size:14px;font-weight:700;color:#34d399;">0</div>
+                <div style="font-size:9px;color:#94a3b8;">Selesai</div>
+              </div>
+            </div>
+
+            <div class="row" style="gap:6px;overflow-x:auto;padding-bottom:2px;">
+              <button onclick="setKurirFilter('Semua')" id="kur-Semua" class="pill active" style="font-size:11px;padding:6px 12px;">Tugas Saya & Baru</button>
+              <button onclick="setKurirFilter('Dikemas')" id="kur-Dikemas" class="pill" style="font-size:11px;padding:6px 12px;">Belum Diklaim</button>
+              <button onclick="setKurirFilter('TugasSaya')" id="kur-TugasSaya" class="pill" style="font-size:11px;padding:6px 12px;">Orderan Saya</button>
+              <button onclick="setKurirFilter('Riwayat')" id="kur-Riwayat" class="pill" style="font-size:11px;padding:6px 12px;">Log Tugas</button>
+            </div>
+          </div>
+
+          <div id="kurir-orders-list" class="col" style="gap:12px;"></div>
+        </div>
+      </div>
+
+      <!-- TAB PROFIL -->
+      <div id="view-profil" class="col hidden" style="gap:16px;">
+        <div class="glass neon-border" style="border-radius:16px;padding:20px;">
+          <div class="row" style="gap:14px;margin-bottom:16px;">
+            <div id="profile-avatar" class="font-tech" style="width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#22d3ee,#9333ea);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#020617;">U</div>
+            <div>
+              <h2 id="profile-display-name" style="margin:0;font-size:16px;font-weight:700;color:#fff;">Pengguna Shapii</h2>
+              <p id="profile-display-username" class="font-mono" style="margin:2px 0 0;font-size:12px;color:#22d3ee;">@username</p>
+            </div>
+          </div>
+
+          <form onsubmit="handleUpdateProfile(event)" class="col" style="gap:12px;">
+            <div>
+              <label class="field-lbl" style="color:#94a3b8;">Nama Lengkap</label>
+              <input type="text" id="prof-fullname" required class="field-inp" style="font-size:12px;" />
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="field-lbl" style="color:#94a3b8;">E-mail</label>
+                <input type="email" id="prof-email" required class="field-inp" style="font-size:12px;" />
+              </div>
+              <div>
+                <label class="field-lbl" style="color:#94a3b8;">Nomor WhatsApp</label>
+                <input type="tel" id="prof-wa" required class="field-inp" style="font-size:12px;" />
+              </div>
+            </div>
+            <div>
+              <label class="field-lbl" style="color:#94a3b8;">Alamat Pengiriman Utama</label>
+              <textarea id="prof-address" rows="2" placeholder="Masukkan alamat lengkap untuk pengiriman barang..." class="field-inp" style="font-size:12px;"></textarea>
+            </div>
+            <button type="submit" style="width:100%;padding:10px;border-radius:12px;background:rgba(6,182,212,.2);border:1px solid rgba(34,211,238,.5);color:#67e8f9;font-weight:700;font-size:12px;">SIMPAN PERUBAHAN PROFIL</button>
+          </form>
+        </div>
+
+        <button onclick="handleLogout()" class="font-tech" style="width:100%;padding:12px;border-radius:12px;background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.4);color:#fda4af;font-size:12px;letter-spacing:.05em;">KELUAR DARI AKUN (LOGOUT)</button>
+      </div>
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav class="glass nav-bar">
+      <div class="nav-grid">
+        <button onclick="switchMainTab('home')" id="nav-home" class="nav-btn active">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-bottom:2px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Home</span>
+        </button>
+        <button onclick="switchMainTab('merchant')" id="nav-merchant" class="nav-btn">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-bottom:2px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+          <span>Merchant</span>
+        </button>
+        <button onclick="switchMainTab('checkout')" id="nav-checkout" class="nav-btn">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-bottom:2px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <span>Checkout</span>
+        </button>
+        <button onclick="switchMainTab('kurir')" id="nav-kurir" class="nav-btn">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-bottom:2px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/></svg>
+          <span>Kurir</span>
+        </button>
+        <button onclick="switchMainTab('profil')" id="nav-profil" class="nav-btn">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-bottom:2px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span>Profil</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODAL KERANJANG -->
+  <div id="modal-cart" class="modal-bg hidden">
+    <div class="glass neon-border col" style="width:100%;max-width:28rem;border-radius:16px;padding:16px;max-height:90vh;">
+      <div class="between" style="border-bottom:1px solid #1e293b;padding-bottom:10px;margin-bottom:12px;">
+        <h3 class="font-tech" style="margin:0;font-size:14px;color:#67e8f9;">KERANJANG BELANJA</h3>
+        <button onclick="closeModal('modal-cart')" style="background:transparent;border:none;color:#94a3b8;font-size:15px;font-weight:700;">✕</button>
+      </div>
+      <div id="cart-items-container" class="col" style="flex:1;overflow-y:auto;gap:10px;padding-right:4px;"></div>
+
+      <div class="col" style="border-top:1px solid #1e293b;padding-top:12px;margin-top:12px;gap:8px;">
+        <div style="padding:10px;border-radius:12px;background:rgba(15,23,42,.95);border:1px solid rgba(52,211,153,.35);">
+          <div class="between" style="gap:8px;margin-bottom:6px;">
+            <span style="font-size:11px;font-weight:700;color:#6ee7b7;">LOKASI PEMBELI & ONGKIR GPS (WAJIB)</span>
+            <button type="button" onclick="detectBuyerGps(true)" style="padding:4px 9px;border-radius:8px;background:rgba(52,211,153,.18);border:1px solid rgba(52,211,153,.5);color:#6ee7b7;font-size:10px;font-weight:700;">📍 Ambil Lokasi Pembeli</button>
+          </div>
+          <div class="grid-2" style="margin-bottom:6px;">
+            <div>
+              <label class="field-lbl" style="color:#94a3b8;">Lat Pembeli (Wajib)</label>
+              <input type="text" id="buyer-lat-input" oninput="handleManualBuyerCoords()" placeholder="-6.914744" class="field-inp" style="padding:6px 8px;font-size:11px;" />
+            </div>
+            <div>
+              <label class="field-lbl" style="color:#94a3b8;">Lng Pembeli (Wajib)</label>
+              <input type="text" id="buyer-lng-input" oninput="handleManualBuyerCoords()" placeholder="109.726376" class="field-inp" style="padding:6px 8px;font-size:11px;" />
+            </div>
+          </div>
+          <p id="gps-distance-info" class="font-mono" style="margin:0;font-size:11px;color:#cbd5e1;">Isi atau ambil koordinat GPS pembeli sebelum kirim pesanan.</p>
+        </div>
+
+        <div class="between" style="font-size:12px;">
+          <span style="color:#94a3b8;">Metode Pembayaran</span>
+          <select id="checkout-payment" onchange="togglePaymentPreview()" style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:5px 8px;font-size:12px;color:#fff;">
+            <option value="QRIS / Transfer Bank">QRIS / Transfer Bank</option>
+            <option value="COD (Bayar di Tempat)">COD (Bayar di Tempat)</option>
+          </select>
+        </div>
+
+        <div id="qris-preview-box" style="padding:10px;border-radius:12px;background:rgba(15,23,42,.95);border:1px solid rgba(34,211,238,.35);text-align:center;">
+          <p style="margin:0 0 6px;font-size:11px;font-weight:700;color:#67e8f9;">SCAN QRIS / TRANSFER PEMBAYARAN</p>
+          <img id="qris-img-el" src="" alt="Kode QR Pembayaran" style="width:150px;height:150px;object-fit:contain;border-radius:10px;background:#fff;padding:6px;margin:0 auto 6px;display:block;" />
+          <p id="qris-account-name" style="margin:0;font-size:12px;font-weight:700;color:#fff;">SHAPII OFFICIAL</p>
+          <p id="qris-account-info" class="font-mono" style="margin:2px 0 8px;font-size:11px;color:#a5f3fc;"></p>
+          <button type="button" onclick="downloadQrImage()" style="padding:6px 12px;border-radius:8px;background:rgba(34,211,238,.18);border:1px solid rgba(34,211,238,.5);color:#67e8f9;font-size:11px;font-weight:700;">⬇ Download Gambar QR</button>
+          <p style="margin:6px 0 0;font-size:10px;color:#94a3b8;">Sebelum lunas, status pesanan tetap <b>Dikemas</b>.</p>
+        </div>
+
+        <div class="between" style="font-size:12px;">
+          <span style="color:#94a3b8;">Subtotal Produk/Jasa</span>
+          <span id="cart-subtotal-price" class="font-mono" style="color:#e2e8f0;font-weight:600;">Rp 0</span>
+        </div>
+        <div class="between" style="font-size:12px;">
+          <span style="color:#94a3b8;">Ongkos Kirim (GPS)</span>
+          <span id="cart-ongkir-price" class="font-mono" style="color:#34d399;font-weight:700;">Rp 0</span>
+        </div>
+        <div class="between" style="padding-top:4px;border-top:1px dashed #1e293b;">
+          <span style="font-size:12px;color:#cbd5e1;font-weight:700;">Total Tagihan</span>
+          <span id="cart-total-price" class="font-tech" style="font-size:16px;font-weight:700;color:#67e8f9;">Rp 0</span>
+        </div>
+        <button onclick="processCheckout()" class="btn-neon font-tech" style="width:100%;padding:10px;border-radius:12px;font-size:12px;letter-spacing:.05em;">BUAT PESANAN SEKARANG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CHAT ADMIN -->
+  <div id="modal-admin-chat" class="modal-bg hidden">
+    <div class="glass neon-border col" style="width:100%;max-width:28rem;border-radius:16px;padding:16px;height:75vh;">
+      <div class="between" style="border-bottom:1px solid #1e293b;padding-bottom:10px;margin-bottom:12px;">
+        <div>
+          <h3 class="font-tech" style="margin:0;font-size:14px;color:#d8b4fe;">PUSAT BANTUAN ADMIN</h3>
+          <p style="margin:2px 0 0;font-size:10px;color:#34d399;">● Layanan Pelanggan Shapii Online</p>
+        </div>
+        <button onclick="closeModal('modal-admin-chat')" style="background:transparent;border:none;color:#94a3b8;font-size:15px;font-weight:700;">✕</button>
+      </div>
+      <div id="chat-messages-box" class="col" style="flex:1;overflow-y:auto;gap:10px;padding-right:4px;margin-bottom:12px;"></div>
+      <form onsubmit="handleSendAdminMessage(event)" class="row" style="gap:8px;">
+        <input type="text" id="admin-chat-input" required placeholder="Tulis pesan untuk admin..." class="field-inp" style="flex:1;font-size:12px;" />
+        <button type="submit" style="padding:9px 16px;border-radius:12px;background:#9333ea;border:none;color:#fff;font-weight:700;font-size:12px;">Kirim</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL PRODUK -->
+  <div id="modal-detail" class="modal-bg hidden">
+    <div class="glass neon-border" style="width:100%;max-width:28rem;border-radius:16px;overflow:hidden;">
+      <div id="detail-media-box" style="background:#020617;aspect-ratio:16/9;position:relative;"></div>
+      <div class="col" style="padding:16px;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div>
+            <div class="row" style="gap:6px;">
+              <span id="detail-cat" style="padding:2px 8px;border-radius:6px;background:rgba(6,182,212,.2);color:#67e8f9;font-size:10px;font-weight:700;">Barang</span>
+              <span id="detail-store-badge" style="padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;">Buka</span>
+            </div>
+            <h3 id="detail-title" style="margin:4px 0 0;font-size:16px;font-weight:700;color:#fff;">Nama Produk</h3>
+            <p id="detail-merchant" style="margin:2px 0 0;font-size:12px;color:#94a3b8;">Nama Merchant</p>
+            <p id="detail-hours" style="margin:2px 0 0;font-size:11px;color:#67e8f9;">Jam Buka: -</p>
+          </div>
+          <button onclick="closeModal('modal-detail')" style="background:transparent;border:none;color:#94a3b8;font-size:15px;font-weight:700;">✕</button>
+        </div>
+        <p id="detail-price" class="font-tech" style="margin:0;font-size:18px;font-weight:700;color:#67e8f9;">Rp 0</p>
+        <p id="detail-desc" style="margin:0;font-size:12px;color:#cbd5e1;line-height:1.5;"></p>
+        <div class="grid-2" style="padding-top:6px;">
+          <button id="detail-add-cart-btn" class="btn-neon" style="padding:10px;border-radius:12px;font-size:12px;">+ Keranjang</button>
+          <a id="detail-wa-btn" href="#" target="_blank" style="padding:10px;border-radius:12px;background:rgba(16,185,129,.2);border:1px solid rgba(52,211,153,.5);color:#6ee7b7;font-size:12px;font-weight:700;text-align:center;">Chat Penjual (WA)</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const RAW_ENV_URL = "__BACKEND_API_URL__";
+    const BACKEND_API_URL = RAW_ENV_URL.startsWith("__") ? "" : RAW_ENV_URL;
+
+    let appSettings = JSON.parse(localStorage.getItem("shapii_settings_cfg") || "null") || {
+      qrUrl: "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=SHAPII-QRIS",
+      accountName: "SHAPII OFFICIAL",
+      accountInfo: "QRIS All Payment / BCA 1234567890",
+      adminWa: "6281234567890",
+      kurirPass: "Budi:1111, Sari:2222, Andi:3333",
+      ongkirLat: "-6.914744",
+      ongkirLng: "109.726376",
+      ongkirKurang1Km: 5000,
+      ongkir1Km: 8000,
+      ongkirPerKm: 3000,
+      ongkir: 8000,
+      marqueeText: "🚀 Selamat datang di SHAPII — Dukung produk UMKM lokal & layanan jasa terpercaya! Transaksi mudah & cepat.",
+      video1Url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+      video1Title: "Kopi Arabika Gayo Sangrai Lokal",
+      video1Desc: "Biji kopi pilihan petani lokal dengan aroma khas Nusantara.",
+      video2Url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+      video2Title: "Jasa Desain Branding & Kemasan UMKM",
+      video2Desc: "Tingkatkan nilai jual produk lokal Anda dengan kemasan modern.",
+      video3Url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+      video3Title: "Kuliner & Layanan Jasa Terpercaya",
+      video3Desc: "Pesan langsung dari UMKM sekitar dengan proses cepat."
+    };
+
+    let currentUser = JSON.parse(localStorage.getItem("shapii_user") || "null");
+    let products = JSON.parse(localStorage.getItem("shapii_products") || "null") || [
+      { id:"PRD-101", owner:"admin", category:"Barang", name:"Kopi Arabika Gayo Sangrai 250g", merchant:"Roastery Nusantara", price:65000, stock:24, wa:"6281234567890", image:"https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=600&q=80", video:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4", desc:"Biji kopi pilihan dari dataran tinggi Gayo, disangrai medium untuk cita rasa cokelat dan karamel seimbang.", lat:"-6.914744", lng:"109.726376", openTime:"07:00", closeTime:"21:00", storeStatus:"Buka" },
+      { id:"PRD-102", owner:"admin", category:"Jasa", name:"Jasa Desain Logo & Branding UMKM", merchant:"Studio Kreatif Lokal", price:150000, stock:15, wa:"6281234567891", image:"https://images.unsplash.com/photo-1626785774573-4b799315345d?auto=format&fit=crop&w=600&q=80", video:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4", desc:"Pembuatan identitas visual profesional, logo vektor HD, palet warna, dan panduan kemasan produk UMKM.", lat:"-6.915200", lng:"109.727100", openTime:"08:00", closeTime:"20:00", storeStatus:"Buka" },
+      { id:"PRD-103", owner:"admin", category:"Barang", name:"Keripik Pisang Lumer Cokelat Premium", merchant:"Dapur Camilan Sehat", price:22000, stock:50, wa:"6281234567892", image:"https://images.unsplash.com/photo-1599490659213-e2b9527bd087?auto=format&fit=crop&w=600&q=80", video:"", desc:"Keripik pisang kepok renyah berbalut lelehan cokelat hitam premium tanpa bahan pengawet.", lat:"-6.913900", lng:"109.725800", openTime:"08:00", closeTime:"22:00", storeStatus:"Buka" },
+      { id:"PRD-104", owner:"admin", category:"Jasa", name:"Jasa Servis & Cuci AC Panggilan", merchant:"Teknisi Dingin Cepat", price:85000, stock:20, wa:"6281234567893", image:"https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=600&q=80", video:"", desc:"Layanan pembersihan unit indoor/outdoor, pengecekan tekanan freon, dan perbaikan kebocoran air bergaransi.", lat:"-6.916000", lng:"109.728000", openTime:"08:00", closeTime:"17:00", storeStatus:"Buka" }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem("shapii_cart") || "[]");
+    let orders = JSON.parse(localStorage.getItem("shapii_orders") || "[]");
+    let messages = JSON.parse(localStorage.getItem("shapii_messages") || "[]");
+    let kurirLogs = JSON.parse(localStorage.getItem("shapii_kurir_logs") || "[]");
+    let driverNotes = JSON.parse(localStorage.getItem("shapii_driver_notes") || "{}");
+
+    let currentCategory = "Semua";
+    let currentOrderFilter = "Semua";
+    let currentKurirFilter = "Semua";
+    let activeVideoIdx = 0;
+    let kurirSession = JSON.parse(sessionStorage.getItem("shapii_kurir_session") || "null");
+    let buyerCoords = JSON.parse(sessionStorage.getItem("shapii_buyer_gps") || "null");
+    let gpsStatusMsg = "Isi atau ambil koordinat GPS pembeli sebelum kirim pesanan.";
+
+    function parseLocalKurirAccounts(rawPass) {
+      const text = String(rawPass || "").trim();
+      if (!text) return [{ driver: "Kurir", pass: "kurir123" }];
+      const parts = text.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+      const list = [];
+      parts.forEach((p, idx) => {
+        const i = p.indexOf(":");
+        if (i > 0) {
+          const d = p.slice(0, i).trim();
+          const pw = p.slice(i + 1).trim();
+          if (d && pw) list.push({ driver: d, pass: pw });
+        } else {
+          list.push({ driver: "Driver " + (idx + 1), pass: p });
+        }
+      });
+      return list.length ? list : [{ driver: "Kurir", pass: text }];
+    }
+
+    function getFeaturedVideos() {
+      return [
+        { title: appSettings.video1Title || "Video Sorotan 1", desc: appSettings.video1Desc || "", src: (appSettings.video1Url || "").trim() },
+        { title: appSettings.video2Title || "Video Sorotan 2", desc: appSettings.video2Desc || "", src: (appSettings.video2Url || "").trim() },
+        { title: appSettings.video3Title || "Video Sorotan 3", desc: appSettings.video3Desc || "", src: (appSettings.video3Url || "").trim() }
+      ];
+    }
+
+    function applySettingsUI(forceVideoReload = false) {
+      const mEl = document.getElementById("marquee-text");
+      if (mEl && appSettings.marqueeText) mEl.textContent = appSettings.marqueeText;
+
+      const vids = getFeaturedVideos();
+      const v = vids[activeVideoIdx] || vids[0];
+      if (v) {
+        document.getElementById("featured-video-title").textContent = v.title;
+        document.getElementById("featured-video-desc").textContent = v.desc;
+        const vidEl = document.getElementById("featured-video");
+        if (vidEl && v.src) {
+          if (forceVideoReload || vidEl.getAttribute("data-active-src") !== v.src) {
+            vidEl.setAttribute("data-active-src", v.src);
+            vidEl.src = v.src;
+            vidEl.load();
+          }
+        }
+      }
+
+      const img = document.getElementById("qris-img-el");
+      const nameEl = document.getElementById("qris-account-name");
+      const infoEl = document.getElementById("qris-account-info");
+      if (img && appSettings.qrUrl) img.src = appSettings.qrUrl.trim();
+      if (nameEl) nameEl.textContent = appSettings.accountName || "SHAPII OFFICIAL";
+      if (infoEl) infoEl.textContent = appSettings.accountInfo || "";
+      renderCartItems();
+    }
+
+    function isStoreOpen(product) {
+      if (!product) return true;
+      const manualStatus = String(product.storeStatus || "Buka").trim().toLowerCase();
+      if (manualStatus === "tutup" || manualStatus === "close" || manualStatus === "closed") return false;
+      const openStr = String(product.openTime || "").trim();
+      const closeStr = String(product.closeTime || "").trim();
+      if (openStr && closeStr && /^\d{2}:\d{2}$/.test(openStr) && /^\d{2}:\d{2}$/.test(closeStr)) {
+        const now = new Date();
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        const [oh, om] = openStr.split(":").map(Number);
+        const [ch, cm] = closeStr.split(":").map(Number);
+        const openMins = oh * 60 + om;
+        const closeMins = ch * 60 + cm;
+        if (openMins === closeMins) return true;
+        if (closeMins > openMins) return nowMins >= openMins && nowMins < closeMins;
+        return nowMins >= openMins || nowMins < closeMins;
+      }
+      return true;
+    }
+
+    function getStoreHoursLabel(product) {
+      return `${product.openTime || "08:00"} - ${product.closeTime || "21:00"} WIB`;
+    }
+
+    function parseTariff(val, fallback) {
+      const n = Number(val);
+      return Number.isFinite(n) && n >= 0 ? n : fallback;
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const toRad = d => (d * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function getOriginCoordsForCart() {
+      if (cart.length > 0) {
+        const firstProd = products.find(p => p.id === cart[0].id);
+        if (firstProd) {
+          const pLat = Number(firstProd.lat);
+          const pLng = Number(firstProd.lng);
+          if (Number.isFinite(pLat) && Number.isFinite(pLng) && !(pLat === 0 && pLng === 0)) {
+            return { lat: pLat, lng: pLng, label: firstProd.merchant || "Toko" };
+          }
+        }
+      }
+      const oLat = Number(appSettings.ongkirLat);
+      const oLng = Number(appSettings.ongkirLng);
+      if (Number.isFinite(oLat) && Number.isFinite(oLng)) {
+        return { lat: oLat, lng: oLng, label: "Titik Asal" };
+      }
+      return null;
+    }
+
+    function getDistanceKm() {
+      const origin = getOriginCoordsForCart();
+      if (!origin || !buyerCoords || !Number.isFinite(buyerCoords.lat) || !Number.isFinite(buyerCoords.lng)) return null;
+      return haversineKm(origin.lat, origin.lng, buyerCoords.lat, buyerCoords.lng);
+    }
+
+    function calculateGpsOngkirByDistance(distKm) {
+      const kurang1Km = parseTariff(appSettings.ongkirKurang1Km, 5000);
+      const tarif1Km = parseTariff(appSettings.ongkir1Km, 8000);
+      const perKm = parseTariff(appSettings.ongkirPerKm, 3000);
+      const fallback = parseTariff(appSettings.ongkir, tarif1Km);
+      if (distKm === null || !Number.isFinite(distKm) || distKm < 0) return fallback;
+      if (distKm < 1) return kurang1Km;
+      const kmBulat = Math.floor(distKm);
+      return tarif1Km + (Math.max(0, kmBulat - 1) * perKm);
+    }
+
+    function calculateOngkir(subtotal) {
+      if (!cart.length || subtotal <= 0) return 0;
+      return calculateGpsOngkirByDistance(getDistanceKm());
+    }
+
+    function syncBuyerCoordInputs() {
+      const latEl = document.getElementById("buyer-lat-input");
+      const lngEl = document.getElementById("buyer-lng-input");
+      if (!latEl || !lngEl) return;
+      if (buyerCoords && Number.isFinite(buyerCoords.lat) && Number.isFinite(buyerCoords.lng)) {
+        if (document.activeElement !== latEl) latEl.value = String(buyerCoords.lat);
+        if (document.activeElement !== lngEl) lngEl.value = String(buyerCoords.lng);
+      }
+    }
+
+    function handleManualBuyerCoords() {
+      const latEl = document.getElementById("buyer-lat-input");
+      const lngEl = document.getElementById("buyer-lng-input");
+      const latVal = parseFloat(latEl ? latEl.value.trim() : "");
+      const lngVal = parseFloat(lngEl ? lngEl.value.trim() : "");
+      if (Number.isFinite(latVal) && Number.isFinite(lngVal) && Math.abs(latVal) <= 90 && Math.abs(lngVal) <= 180) {
+        buyerCoords = { lat: latVal, lng: lngVal };
+        sessionStorage.setItem("shapii_buyer_gps", JSON.stringify(buyerCoords));
+        gpsStatusMsg = `Koordinat manual aktif (${latVal.toFixed(5)}, ${lngVal.toFixed(5)})`;
+      } else {
+        buyerCoords = null;
+        sessionStorage.removeItem("shapii_buyer_gps");
+        gpsStatusMsg = "Lengkapi Lat & Lng pembeli (angka valid) atau klik Ambil Lokasi Pembeli.";
+      }
+      renderCartItems();
+    }
+
+    function updateGpsInfoUI() {
+      syncBuyerCoordInputs();
+      const infoEl = document.getElementById("gps-distance-info");
+      if (!infoEl) return;
+      const distKm = getDistanceKm();
+      infoEl.textContent = distKm !== null
+        ? `Jarak GPS: ${distKm.toFixed(2)} km (${buyerCoords.lat.toFixed(5)}, ${buyerCoords.lng.toFixed(5)})`
+        : gpsStatusMsg;
+    }
+
+    function detectBuyerGps(showFeedback = false) {
+      if (!navigator.geolocation) {
+        gpsStatusMsg = "Perangkat tidak mendukung GPS. Silakan isi Lat & Lng manual.";
+        updateGpsInfoUI();
+        renderCartItems();
+        if (showFeedback) showToast(gpsStatusMsg);
+        return;
+      }
+      gpsStatusMsg = "Mengambil koordinat lokasi pembeli...";
+      updateGpsInfoUI();
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          buyerCoords = { lat: Number(pos.coords.latitude.toFixed(6)), lng: Number(pos.coords.longitude.toFixed(6)) };
+          sessionStorage.setItem("shapii_buyer_gps", JSON.stringify(buyerCoords));
+          gpsStatusMsg = `GPS pembeli aktif (${buyerCoords.lat.toFixed(5)}, ${buyerCoords.lng.toFixed(5)})`;
+          syncBuyerCoordInputs();
+          updateGpsInfoUI();
+          renderCartItems();
+          if (showFeedback) showToast("Koordinat lokasi pembeli berhasil diambil!");
+        },
+        () => {
+          gpsStatusMsg = "Izin GPS ditolak/gagal. Silakan isi Lat & Lng manual sebelum kirim pesanan.";
+          updateGpsInfoUI();
+          renderCartItems();
+          if (showFeedback) showToast("Gagal ambil GPS. Isi Lat & Lng manual.");
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    }
+
+    function detectMerchantGps() {
+      if (!navigator.geolocation) {
+        showToast("Perangkat tidak mendukung GPS. Silakan isi Lat & Lng toko secara manual.");
+        return;
+      }
+      showToast("Mengambil koordinat lokasi toko...");
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          document.getElementById("prod-lat").value = pos.coords.latitude.toFixed(6);
+          document.getElementById("prod-lng").value = pos.coords.longitude.toFixed(6);
+          showToast("Koordinat toko berhasil diambil!");
+        },
+        () => showToast("Gagal ambil GPS toko. Isi Lat & Lng secara manual."),
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    }
+
+    function downloadQrImage() {
+      const url = (appSettings.qrUrl || "").trim() || document.getElementById("qris-img-el").src;
+      if (!url) { showToast("URL gambar QR belum tersedia."); return; }
+      const a = document.createElement("a");
+      a.href = url;
+      a.target = "_blank";
+      a.download = "QRIS-SHAPII.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast("Membuka gambar QR...");
+    }
+
+    async function syncBackend(action, payload = {}, notifyOnError = true) {
+      if (!BACKEND_API_URL) return null;
+      try {
+        const res = await fetch(BACKEND_API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action, ...payload })
+        });
+        const data = await res.json();
+        if (!data || data.status !== "success") {
+          if (notifyOnError) showToast((data && data.message) || "Sinkronisasi ke Google Sheets gagal.");
+          return data || null;
+        }
+        return data;
+      } catch (e) {
+        if (notifyOnError) showToast("Gagal menghubungi server Google Sheets. Cek koneksi & deployment.");
+        return null;
+      }
+    }
+
+    async function fetchBackendData() {
+      if (!BACKEND_API_URL) return false;
+      try {
+        const res = await fetch(`${BACKEND_API_URL}?action=getAllData`);
+        const data = await res.json();
+        if (data && data.status === "success") {
+          if (data.settings && typeof data.settings === "object") {
+            Object.keys(data.settings).forEach(k => {
+              const val = String(data.settings[k] ?? "").trim();
+              if (val !== "") appSettings[k] = val;
+            });
+            localStorage.setItem("shapii_settings_cfg", JSON.stringify(appSettings));
+            applySettingsUI(false);
+          }
+          if (Array.isArray(data.products) && data.products.length) {
+            products = data.products;
+            localStorage.setItem("shapii_products", JSON.stringify(products));
+            renderProducts();
+            renderMyMerchantList();
+          }
+          if (Array.isArray(data.orders)) {
+            orders = data.orders;
+            localStorage.setItem("shapii_orders", JSON.stringify(orders));
+            renderOrders();
+            if (kurirSession) { renderKurirStats(); renderKurirOrders(); }
+          }
+          if (Array.isArray(data.messages)) {
+            messages = data.messages;
+            localStorage.setItem("shapii_messages", JSON.stringify(messages));
+            renderAdminMessages();
+          }
+          if (Array.isArray(data.kurirLogs)) {
+            kurirLogs = data.kurirLogs;
+            localStorage.setItem("shapii_kurir_logs", JSON.stringify(kurirLogs));
+            if (kurirSession && currentKurirFilter === "Riwayat") renderKurirOrders();
+          }
+          return true;
+        }
+        return false;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function togglePaymentPreview() {
+      const method = document.getElementById("checkout-payment").value;
+      const box = document.getElementById("qris-preview-box");
+      if (method === "QRIS / Transfer Bank") {
+        applySettingsUI(false);
+        box.classList.remove("hidden");
+      } else {
+        box.classList.add("hidden");
+      }
+    }
+
+    function openCartModal() {
+      syncBuyerCoordInputs();
+      if (!buyerCoords) detectBuyerGps(false);
+      renderCartItems();
+      togglePaymentPreview();
+      openModal("modal-cart");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window.__shapiiToastTimer);
+      window.__shapiiToastTimer = setTimeout(() => t.classList.add("hidden"), 2800);
+    }
+
+    function formatRupiah(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
+
+    function switchAuthTab(tab) {
+      const isSignIn = tab === "signin";
+      document.getElementById("form-signin").classList.toggle("hidden", !isSignIn);
+      document.getElementById("form-signup").classList.toggle("hidden", isSignIn);
+      const bIn = document.getElementById("tab-signin"), bUp = document.getElementById("tab-signup");
+      bIn.className = isSignIn ? "pill active" : "pill";
+      bIn.style.cssText = isSignIn ? "border-radius:8px;padding:8px;" : "border:none;background:transparent;padding:8px;";
+      bUp.className = !isSignIn ? "pill active" : "pill";
+      bUp.style.cssText = !isSignIn ? "border-radius:8px;padding:8px;" : "border:none;background:transparent;padding:8px;";
+    }
+
+    function togglePass(id) {
+      const el = document.getElementById(id);
+      el.type = el.type === "password" ? "text" : "password";
+    }
+
+    function handleSignUp(e) {
+      e.preventDefault();
+      const userObj = {
+        id: "USR-" + Date.now(),
+        fullname: document.getElementById("reg-fullname").value.trim(),
+        username: document.getElementById("reg-username").value.trim().toLowerCase(),
+        wa: "62" + document.getElementById("reg-wa").value.trim().replace(/^0+/, ""),
+        email: document.getElementById("reg-email").value.trim(),
+        password: document.getElementById("reg-password").value,
+        address: ""
+      };
+      const db = JSON.parse(localStorage.getItem("shapii_users_db") || "[]");
+      db.push(userObj);
+      localStorage.setItem("shapii_users_db", JSON.stringify(db));
+      currentUser = userObj;
+      localStorage.setItem("shapii_user", JSON.stringify(currentUser));
+      syncBackend("register", userObj, false);
+      showAuthOrDashboard();
+    }
+
+    async function handleSignIn(e) {
+      e.preventDefault();
+      const identity = document.getElementById("login-identity").value.trim().toLowerCase();
+      const password = document.getElementById("login-password").value;
+      const db = JSON.parse(localStorage.getItem("shapii_users_db") || "[]");
+      const found = db.find(u => (u.username.toLowerCase() === identity || u.email.toLowerCase() === identity) && u.password === password);
+      if (found) {
+        currentUser = found;
+      } else {
+        const apiRes = await syncBackend("login", { identity, password }, false);
+        if (apiRes && apiRes.status === "success" && apiRes.user) {
+          currentUser = apiRes.user;
+        } else if (!BACKEND_API_URL && db.length === 0) {
+          currentUser = { id:"USR-"+Date.now(), fullname:identity.split("@")[0].toUpperCase(), username:identity.split("@")[0], email:identity.includes("@")?identity:identity+"@shapii.id", wa:"6281200000000", address:"" };
+        } else {
+          showToast("Username/e-mail atau kata sandi tidak sesuai.");
+          return;
+        }
+      }
+      localStorage.setItem("shapii_user", JSON.stringify(currentUser));
+      showAuthOrDashboard();
+    }
+
+    function showAuthOrDashboard() {
+      document.getElementById("loading-screen").classList.add("hidden");
+      if (currentUser) {
+        initDashboard();
+      } else {
+        document.getElementById("app-dashboard").classList.add("hidden");
+        document.getElementById("auth-screen").classList.remove("hidden");
+      }
+    }
+
+    function runInitialLoadingFlow() {
+      const ls = document.getElementById("loading-screen");
+      ls.classList.remove("hidden");
+      ls.style.display = "flex";
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("app-dashboard").classList.add("hidden");
+
+      fetchBackendData();
+      applySettingsUI(true);
+
+      let p = 0;
+      const timer = setInterval(() => {
+        p = Math.min(100, p + Math.floor(Math.random() * 14) + 10);
+        document.getElementById("load-bar").style.width = p + "%";
+        document.getElementById("load-percent").textContent = p + "%";
+        if (p >= 35) {
+          document.getElementById("load-status-text").textContent = "Memuat katalog & jam buka/tutup toko...";
+          const l2 = document.getElementById("log-line-2");
+          l2.innerHTML = "&gt; [OK] Katalog & status toko siap";
+          l2.style.color = "#34d399";
+        }
+        if (p >= 75) {
+          document.getElementById("load-status-text").textContent = "Menyiapkan Settings, QRIS & ongkir GPS...";
+          const l3 = document.getElementById("log-line-3");
+          l3.innerHTML = "&gt; [OK] Konfigurasi siap digunakan";
+          l3.style.color = "#34d399";
+        }
+        if (p === 100) {
+          clearInterval(timer);
+          setTimeout(() => {
+            ls.style.display = "none";
+            showAuthOrDashboard();
+          }, 300);
+        }
+      }, 120);
+    }
+
+    function handleLogout() {
+      localStorage.removeItem("shapii_user");
+      sessionStorage.removeItem("shapii_kurir_session");
+      kurirSession = null;
+      currentUser = null;
+      document.getElementById("app-dashboard").classList.add("hidden");
+      document.getElementById("auth-screen").classList.remove("hidden");
+      showToast("Anda telah keluar dari akun.");
+    }
+
+    function initDashboard() {
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("app-dashboard").classList.remove("hidden");
+      applySettingsUI(false);
+      renderProducts();
+      renderMyMerchantList();
+      renderOrders();
+      updateKurirLockUI();
+      loadProfileForm();
+      updateCartBadge();
+      renderAdminMessages();
+    }
+
+    function switchMainTab(tab) {
+      ["home","merchant","checkout","kurir","profil"].forEach(t => {
+        document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
+        document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+      });
+      if (tab === "home") { applySettingsUI(false); renderProducts(); }
+      if (tab === "checkout") refreshOrdersFromSheet(false);
+      if (tab === "kurir") { updateKurirLockUI(); if (kurirSession) refreshOrdersFromSheet(false); }
+      if (tab === "merchant") renderMyMerchantList();
+      if (tab === "profil") loadProfileForm();
+    }
+
+    function updateKurirLockUI() {
+      const unlocked = Boolean(kurirSession && kurirSession.pass);
+      document.getElementById("kurir-lock-screen").classList.toggle("hidden", unlocked);
+      document.getElementById("kurir-unlocked-panel").classList.toggle("hidden", !unlocked);
+      if (unlocked) {
+        document.getElementById("kurir-active-driver").textContent = kurirSession.driverName || "Driver";
+        renderKurirStats();
+        renderKurirOrders();
+      }
+    }
+
+    async function unlockKurirPanel(e) {
+      e.preventDefault();
+      const pass = document.getElementById("kurir-pass-input").value.trim();
+      if (!pass) return;
+      if (BACKEND_API_URL) {
+        const res = await syncBackend("verifyKurir", { password: pass }, false);
+        if (res && res.status === "success") {
+          kurirSession = { driverName: res.driverName || "Driver", pass };
+          sessionStorage.setItem("shapii_kurir_session", JSON.stringify(kurirSession));
+          document.getElementById("kurir-pass-input").value = "";
+          updateKurirLockUI();
+          refreshOrdersFromSheet(false);
+          showToast("Login Driver: " + kurirSession.driverName);
+          return;
+        }
+        showToast((res && res.message) || "Sandi driver tidak dikenali!");
+        return;
+      }
+      const found = parseLocalKurirAccounts(appSettings.kurirPass).find(a => a.pass === pass);
+      if (found) {
+        kurirSession = { driverName: found.driver, pass };
+        sessionStorage.setItem("shapii_kurir_session", JSON.stringify(kurirSession));
+        document.getElementById("kurir-pass-input").value = "";
+        updateKurirLockUI();
+        showToast("Login Driver: " + found.driver);
+      } else {
+        showToast("Sandi driver tidak dikenali!");
+      }
+    }
+
+    function lockKurirPanel() {
+      kurirSession = null;
+      sessionStorage.removeItem("shapii_kurir_session");
+      updateKurirLockUI();
+      showToast("Panel Kurir dikunci.");
+    }
+
+    async function refreshOrdersFromSheet(notify = true) {
+      renderOrders();
+      if (kurirSession) { renderKurirStats(); renderKurirOrders(); }
+      if (!BACKEND_API_URL) return;
+      const ok = await fetchBackendData();
+      if (notify) showToast(ok ? "Data pesanan & log disinkronkan." : "Gagal menyinkronkan data dari sheet.");
+    }
+
+    function switchFeaturedVideo(idx) {
+      const v = getFeaturedVideos()[idx];
+      if (!v) return;
+      activeVideoIdx = idx;
+      [0, 1, 2].forEach(i => {
+        const btn = document.getElementById("btn-vid-" + i);
+        if (btn) btn.classList.toggle("active", i === idx);
+      });
+      document.getElementById("featured-video-title").textContent = v.title;
+      document.getElementById("featured-video-desc").textContent = v.desc;
+      const vidEl = document.getElementById("featured-video");
+      vidEl.setAttribute("data-active-src", v.src || "");
+      vidEl.src = v.src || "";
+      vidEl.load();
+      vidEl.play().catch(() => {});
+    }
+
+    function setCategoryFilter(cat) {
+      currentCategory = cat;
+      ["Semua","Barang","Jasa"].forEach(c => document.getElementById("cat-" + c).classList.toggle("active", c === cat));
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = (document.getElementById("search-input").value || "").toLowerCase();
+      const grid = document.getElementById("product-grid");
+      const list = products.filter(p => (currentCategory === "Semua" || p.category === currentCategory) &&
+        (p.name.toLowerCase().includes(q) || p.merchant.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)));
+
+      if (!list.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px 0;font-size:12px;color:#94a3b8;">Tidak ada produk atau jasa yang cocok.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(p => {
+        const openNow = isStoreOpen(p) && Number(p.stock || 0) > 0;
+        const hoursText = getStoreHoursLabel(p);
+        return `
+        <div class="glass col" style="border-radius:16px;overflow:hidden;justify-content:space-between;border:1px solid #1e293b;${!openNow?'opacity:.82;':''}">
+          <div onclick="openProductDetail('${p.id}')" style="cursor:pointer;">
+            <div style="position:relative;aspect-ratio:1/1;background:#020617;overflow:hidden;">
+              <img src="${p.image || '/logo.png'}" style="width:100%;height:100%;object-fit:cover;" />
+              <span style="position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:6px;font-size:9px;font-weight:700;text-transform:uppercase;${p.category==='Jasa'?'background:#9333ea;color:#fff;':'background:#22d3ee;color:#020617;'}">${p.category}</span>
+              <span style="position:absolute;top:8px;right:8px;padding:2px 7px;border-radius:6px;font-size:9px;font-weight:700;${openNow?'background:rgba(16,185,129,.88);color:#020617;':'background:rgba(244,63,94,.9);color:#fff;'}">${openNow?'BUKA':'TUTUP'}</span>
+              ${p.video ? `<span style="position:absolute;bottom:8px;right:8px;padding:2px 6px;border-radius:6px;background:rgba(2,6,23,.85);font-size:9px;color:#67e8f9;border:1px solid rgba(34,211,238,.4);">▶ Video</span>` : ''}
+            </div>
+            <div style="padding:10px;">
+              <p style="margin:0;font-size:10px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.merchant} • ${hoursText}</p>
+              <h4 style="margin:3px 0 0;font-size:12px;font-weight:700;color:#fff;line-height:1.35;">${p.name}</h4>
+              <p class="font-tech" style="margin:6px 0 0;font-size:12px;font-weight:700;color:#67e8f9;">${formatRupiah(p.price)}</p>
+            </div>
+          </div>
+          <div class="grid-2" style="padding:0 10px 10px;gap:6px;">
+            ${openNow
+              ? `<button onclick="addToCart('${p.id}')" class="btn-neon" style="padding:6px;border-radius:8px;font-size:10px;">+ Keranjang</button>`
+              : `<button type="button" onclick="showToast('Toko ${p.merchant} sedang TUTUP (${hoursText}).')" style="padding:6px;border-radius:8px;background:rgba(244,63,94,.18);border:1px solid rgba(244,63,94,.4);color:#fda4af;font-size:10px;font-weight:700;">Toko Tutup</button>`}
+            <a href="https://wa.me/${p.wa}?text=${encodeURIComponent('Halo '+p.merchant+', saya tertarik dengan '+p.name+' di Shapii.')}" target="_blank"
+              style="padding:6px;border-radius:8px;background:rgba(16,185,129,.15);border:1px solid rgba(52,211,153,.4);color:#6ee7b7;font-size:10px;font-weight:700;text-align:center;">Chat WA</a>
+          </div>
+        </div>
+      `;
+      }).join("");
+    }
+
+    function openProductDetail(id) {
+      const p = products.find(i => i.id === id);
+      if (!p) return;
+      const openNow = isStoreOpen(p) && Number(p.stock || 0) > 0;
+      const hoursText = getStoreHoursLabel(p);
+      const box = document.getElementById("detail-media-box");
+      const iUrl = p.image || "/logo.png";
+      box.innerHTML = p.video
+        ? `<video src="${p.video}" controls autoplay playsinline style="width:100%;height:100%;object-fit:cover;"></video>`
+        : `<img src="${iUrl}" style="width:100%;height:100%;object-fit:cover;" />`;
+      document.getElementById("detail-cat").textContent = p.category;
+      const badge = document.getElementById("detail-store-badge");
+      badge.textContent = openNow ? "BUKA" : "TUTUP";
+      badge.style.cssText = openNow
+        ? "padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;background:rgba(16,185,129,.25);color:#6ee7b7;"
+        : "padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;background:rgba(244,63,94,.25);color:#fda4af;";
+      document.getElementById("detail-title").textContent = p.name;
+      document.getElementById("detail-merchant").textContent = "Oleh: " + p.merchant + " • Stok: " + p.stock;
+      document.getElementById("detail-hours").textContent = "Jam Buka/Tutup: " + hoursText;
+      document.getElementById("detail-price").textContent = formatRupiah(p.price);
+      document.getElementById("detail-desc").textContent = p.desc;
+
+      const addBtn = document.getElementById("detail-add-cart-btn");
+      if (openNow) {
+        addBtn.disabled = false;
+        addBtn.style.opacity = "1";
+        addBtn.textContent = "+ Keranjang";
+        addBtn.onclick = () => { addToCart(p.id); closeModal("modal-detail"); };
+      } else {
+        addBtn.disabled = true;
+        addBtn.style.opacity = "0.5";
+        addBtn.textContent = "Toko Sedang Tutup";
+        addBtn.onclick = null;
+      }
+
+      document.getElementById("detail-wa-btn").href = `https://wa.me/${p.wa}?text=${encodeURIComponent('Halo '+p.merchant+', saya ingin bertanya tentang '+p.name)}`;
+      openModal("modal-detail");
+    }
+
+    function handleAddProduct(e) {
+      e.preventDefault();
+      const latVal = parseFloat(document.getElementById("prod-lat").value.trim());
+      const lngVal = parseFloat(document.getElementById("prod-lng").value.trim());
+      if (!Number.isFinite(latVal) || !Number.isFinite(lngVal) || Math.abs(latVal) > 90 || Math.abs(lngVal) > 180) {
+        showToast("Koordinat Lat & Lng toko wajib diisi angka valid!");
+        return;
+      }
+
+      const prod = {
+        id: "PRD-" + Date.now(),
+        owner: currentUser ? currentUser.username : "merchant",
+        category: document.getElementById("prod-category").value,
+        merchant: document.getElementById("prod-merchant").value.trim(),
+        name: document.getElementById("prod-name").value.trim(),
+        price: Number(document.getElementById("prod-price").value),
+        stock: Number(document.getElementById("prod-stock").value),
+        wa: document.getElementById("prod-wa").value.trim().replace(/^0+/, "62"),
+        image: document.getElementById("prod-image").value.trim() || "/logo.png",
+        video: document.getElementById("prod-video").value.trim(),
+        desc: document.getElementById("prod-desc").value.trim(),
+        lat: String(latVal),
+        lng: String(lngVal),
+        openTime: document.getElementById("prod-open-time").value || "08:00",
+        closeTime: document.getElementById("prod-close-time").value || "21:00",
+        storeStatus: document.getElementById("prod-store-status").value || "Buka"
+      };
+      products.unshift(prod);
+      localStorage.setItem("shapii_products", JSON.stringify(products));
+      syncBackend("addProduct", prod);
+      e.target.reset();
+      document.getElementById("prod-open-time").value = "08:00";
+      document.getElementById("prod-close-time").value = "21:00";
+      document.getElementById("prod-store-status").value = "Buka";
+      renderProducts();
+      renderMyMerchantList();
+      showToast("Produk/Jasa & koordinat toko berhasil dipublikasikan!");
+      switchMainTab("home");
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function renderMyMerchantList() {
+      const el = document.getElementById("my-merchant-list");
+      const mine = products.filter(p => currentUser && p.owner === currentUser.username);
+      if (!mine.length) {
+        el.innerHTML = `<p style="margin:0;font-size:12px;color:#94a3b8;">Anda belum mendaftarkan produk atau jasa.</p>`;
+        return;
+      }
+      el.innerHTML = mine.map(p => {
+        const openNow = isStoreOpen(p) && Number(p.stock || 0) > 0;
+        return `
+        <div class="col" style="gap:10px;padding:12px;border-radius:14px;background:rgba(15,23,42,.92);border:1px solid #1e293b;">
+          <div class="between" style="gap:10px;">
+            <div class="row" style="gap:10px;min-width:0;">
+              <img src="${p.image || '/logo.png'}" style="width:48px;height:48px;border-radius:8px;object-fit:cover;flex-shrink:0;" />
+              <div style="min-width:0;">
+                <h4 style="margin:0;font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeAttr(p.name)}</h4>
+                <p style="margin:2px 0 0;font-size:10px;color:#94a3b8;">${escapeAttr(p.merchant)} • <span style="font-weight:700;color:${openNow?'#34d399':'#fda4af'};">${openNow?'BUKA':'TUTUP'}</span></p>
+              </div>
+            </div>
+            <div class="row" style="gap:6px;">
+              <button type="button" onclick="toggleMerchantStoreQuick('${p.id}')" style="padding:6px 10px;border-radius:8px;background:rgba(52,211,153,.16);border:1px solid rgba(52,211,153,.4);color:#6ee7b7;font-size:10px;font-weight:700;">${(p.storeStatus||'Buka')==='Buka'?'Tutup Toko':'Buka Toko'}</button>
+              <button type="button" onclick="deleteProduct('${p.id}')" style="padding:6px 10px;border-radius:8px;background:rgba(244,63,94,.15);border:none;color:#fda4af;font-size:10px;font-weight:700;">Hapus</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-lbl" style="color:#94a3b8;">Harga (Rp)</label>
+              <input type="number" id="edit-price-${p.id}" value="${Number(p.price || 0)}" class="field-inp" style="padding:6px 8px;font-size:11px;" />
+            </div>
+            <div>
+              <label class="field-lbl" style="color:#94a3b8;">Stok</label>
+              <input type="number" id="edit-stock-${p.id}" value="${Number(p.stock || 0)}" class="field-inp" style="padding:6px 8px;font-size:11px;" />
+            </div>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label class="field-lbl" style="color:#94a3b8;">Jam Buka</label>
+              <input type="time" id="edit-open-${p.id}" value="${escapeAttr(p.openTime || '08:00')}" class="field-inp" style="padding:6px 8px;font-size:11px;" />
+            </div>
+            <div>
+              <label class="field-lbl" style="color:#94a3b8;">Jam Tutup</label>
+              <input type="time" id="edit-close-${p.id}" value="${escapeAttr(p.closeTime || '21:00')}" class="field-inp" style="padding:6px 8px;font-size:11px;" />
+            </div>
+            <div>
+              <label class="field-lbl" style="color:#94a3b8;">Saklar Toko</label>
+              <select id="edit-status-${p.id}" class="field-inp" style="padding:6px 8px;font-size:11px;">
+                <option value="Buka" ${(p.storeStatus||'Buka')==='Buka'?'selected':''}>Buka</option>
+                <option value="Tutup" ${(p.storeStatus||'Buka')==='Tutup'?'selected':''}>Tutup</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="field-lbl" style="color:#94a3b8;">Tampilan / URL Gambar</label>
+            <input type="url" id="edit-image-${p.id}" value="${escapeAttr(p.image || '')}" class="field-inp" style="padding:6px 8px;font-size:11px;" />
+          </div>
+          <div>
+            <label class="field-lbl" style="color:#94a3b8;">Deskripsi Produk</label>
+            <textarea id="edit-desc-${p.id}" rows="2" class="field-inp" style="padding:6px 8px;font-size:11px;">${escapeAttr(p.desc || '')}</textarea>
+          </div>
+          <button type="button" onclick="saveMerchantProductEdit('${p.id}')" class="btn-neon" style="width:100%;padding:8px;border-radius:10px;font-size:11px;">Simpan Pengaturan Produk & Toko</button>
+        </div>
+      `;
+      }).join("");
+    }
+
+    function toggleMerchantStoreQuick(id) {
+      const idx = products.findIndex(p => p.id === id);
+      if (idx === -1) return;
+      const nextStatus = (products[idx].storeStatus || "Buka") === "Buka" ? "Tutup" : "Buka";
+      products[idx].storeStatus = nextStatus;
+      localStorage.setItem("shapii_products", JSON.stringify(products));
+      syncBackend("updateProduct", { id, storeStatus: nextStatus }, false);
+      renderMyMerchantList();
+      renderProducts();
+      showToast(`Status toko diubah menjadi ${nextStatus}.`);
+    }
+
+    function saveMerchantProductEdit(id) {
+      const idx = products.findIndex(p => p.id === id);
+      if (idx === -1) return;
+      const newPrice = Number(document.getElementById(`edit-price-${id}`).value);
+      const newStock = Number(document.getElementById(`edit-stock-${id}`).value);
+      const newOpen = document.getElementById(`edit-open-${id}`).value || "08:00";
+      const newClose = document.getElementById(`edit-close-${id}`).value || "21:00";
+      const newStatus = document.getElementById(`edit-status-${id}`).value || "Buka";
+      const newImage = document.getElementById(`edit-image-${id}`).value.trim() || products[idx].image;
+      const newDesc = document.getElementById(`edit-desc-${id}`).value.trim();
+
+      products[idx].price = Number.isFinite(newPrice) && newPrice >= 0 ? newPrice : products[idx].price;
+      products[idx].stock = Number.isFinite(newStock) && newStock >= 0 ? newStock : products[idx].stock;
+      products[idx].openTime = newOpen;
+      products[idx].closeTime = newClose;
+      products[idx].storeStatus = newStatus;
+      products[idx].image = newImage;
+      products[idx].desc = newDesc;
+
+      localStorage.setItem("shapii_products", JSON.stringify(products));
+      syncBackend("updateProduct", {
+        id, price: products[idx].price, stock: products[idx].stock,
+        openTime: newOpen, closeTime: newClose, storeStatus: newStatus, image: newImage, desc: newDesc
+      });
+      renderMyMerchantList();
+      renderProducts();
+      showToast("Pengaturan produk & jam buka/tutup tersimpan!");
+    }
+
+    function deleteProduct(id) {
+      products = products.filter(p => p.id !== id);
+      localStorage.setItem("shapii_products", JSON.stringify(products));
+      syncBackend("deleteProduct", { id });
+      renderProducts(); renderMyMerchantList();
+      showToast("Produk dihapus dari etalase.");
+    }
+
+    function addToCart(id) {
+      const p = products.find(i => i.id === id);
+      if (!p) return;
+      if (!isStoreOpen(p) || Number(p.stock || 0) <= 0) {
+        showToast(`Maaf, ${p.merchant} sedang TUTUP (${getStoreHoursLabel(p)}).`);
+        return;
+      }
+      const ex = cart.find(c => c.id === id);
+      if (ex) ex.qty += 1;
+      else cart.push({ id:p.id, name:p.name, price:p.price, merchant:p.merchant, qty:1 });
+      localStorage.setItem("shapii_cart", JSON.stringify(cart));
+      updateCartBadge();
+      showToast("Ditambahkan ke keranjang!");
+    }
+
+    function updateCartBadge() {
+      document.getElementById("cart-badge").textContent = cart.reduce((a, b) => a + b.qty, 0);
+      renderCartItems();
+    }
+
+    function renderCartItems() {
+      const box = document.getElementById("cart-items-container");
+      const subEl = document.getElementById("cart-subtotal-price");
+      const ongEl = document.getElementById("cart-ongkir-price");
+      const totEl = document.getElementById("cart-total-price");
+      updateGpsInfoUI();
+
+      if (!cart.length) {
+        box.innerHTML = `<p style="text-align:center;font-size:12px;color:#94a3b8;padding:24px 0;">Keranjang belanja masih kosong.</p>`;
+        if (subEl) subEl.textContent = "Rp 0";
+        if (ongEl) ongEl.textContent = "Rp 0";
+        totEl.textContent = "Rp 0";
+        return;
+      }
+
+      let subtotal = 0;
+      box.innerHTML = cart.map((item, idx) => {
+        subtotal += item.price * item.qty;
+        return `
+          <div class="between" style="gap:8px;padding:10px;border-radius:12px;background:#0f172a;border:1px solid #1e293b;">
+            <div style="min-width:0;">
+              <h4 style="margin:0;font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.name}</h4>
+              <p style="margin:2px 0 0;font-size:11px;color:#67e8f9;">${formatRupiah(item.price)} x ${item.qty}</p>
+            </div>
+            <div class="row" style="gap:6px;flex-shrink:0;">
+              <button onclick="changeCartQty(${idx},-1)" style="width:24px;height:24px;border-radius:6px;background:#1e293b;border:none;color:#fff;font-weight:700;">-</button>
+              <span style="font-size:12px;font-weight:700;width:16px;text-align:center;">${item.qty}</span>
+              <button onclick="changeCartQty(${idx},1)" style="width:24px;height:24px;border-radius:6px;background:#1e293b;border:none;color:#fff;font-weight:700;">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const ongkir = calculateOngkir(subtotal);
+      if (subEl) subEl.textContent = formatRupiah(subtotal);
+      if (ongEl) ongEl.textContent = ongkir === 0 ? "GRATIS" : formatRupiah(ongkir);
+      totEl.textContent = formatRupiah(subtotal + ongkir);
+    }
+
+    function changeCartQty(idx, d) {
+      cart[idx].qty += d;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      localStorage.setItem("shapii_cart", JSON.stringify(cart));
+      updateCartBadge();
+    }
+
+    function processCheckout() {
+      if (!cart.length) { showToast("Keranjang masih kosong."); return; }
+      for (const item of cart) {
+        const prod = products.find(p => p.id === item.id);
+        if (prod && !isStoreOpen(prod)) {
+          showToast(`Toko ${prod.merchant} sedang TUTUP. Hapus item tersebut sebelum checkout.`);
+          return;
+        }
+      }
+      handleManualBuyerCoords();
+      if (!buyerCoords || !Number.isFinite(buyerCoords.lat) || !Number.isFinite(buyerCoords.lng)) {
+        showToast("Koordinat lokasi pembeli (Lat & Lng) wajib diisi atau diambil lewat GPS!");
+        return;
+      }
+
+      const paymentMethod = document.getElementById("checkout-payment").value;
+      const distKm = getDistanceKm();
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const ongkir = calculateOngkir(subtotal);
+      const isCod = paymentMethod.toUpperCase().indexOf("COD") !== -1;
+      const distLabel = distKm !== null ? `GPS ${distKm.toFixed(2)} km` : "GPS";
+      const baseAddr = (currentUser && currentUser.address) ? currentUser.address : "Alamat sesuai profil";
+
+      const newOrder = {
+        id: "ORD-" + Math.floor(100000 + Math.random() * 900000),
+        buyerUsername: currentUser ? currentUser.username : "guest",
+        buyerName: currentUser ? currentUser.fullname : "Pembeli",
+        buyerWa: currentUser ? currentUser.wa : "",
+        itemsSummary: cart.map(i => `${i.name} (${i.qty}x)`).join(", ") + (ongkir > 0 ? ` + Ongkir ${distLabel} (${formatRupiah(ongkir)})` : ""),
+        subtotal, ongkir, distanceKm: distKm,
+        buyerLat: buyerCoords.lat, buyerLng: buyerCoords.lng,
+        total: subtotal + ongkir, payment: paymentMethod,
+        paymentStatus: isCod ? "COD" : "Belum Lunas",
+        address: `${baseAddr} [GPS: ${buyerCoords.lat.toFixed(6)}, ${buyerCoords.lng.toFixed(6)}]`,
+        status: "Dikemas", assignedDriver: "",
+        date: new Date().toLocaleString("id-ID")
+      };
+      orders.unshift(newOrder);
+      localStorage.setItem("shapii_orders", JSON.stringify(orders));
+      syncBackend("createOrder", newOrder);
+      cart = [];
+      localStorage.setItem("shapii_cart", JSON.stringify(cart));
+      updateCartBadge();
+      closeModal("modal-cart");
+      switchMainTab("checkout");
+      showToast("Pesanan dibuat! Menunggu klaim kurir.");
+    }
+
+    function setOrderFilter(status) {
+      currentOrderFilter = status;
+      ["Semua","Dikemas","Diklaim","Diambil","Dikirim","Selesai"].forEach(s => {
+        const el = document.getElementById("ord-" + s);
+        if (el) el.classList.toggle("active", s === status);
+      });
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const listEl = document.getElementById("orders-list");
+      const filtered = orders.filter(o => (!currentUser || o.buyerUsername === currentUser.username) &&
+        (currentOrderFilter === "Semua" || o.status === currentOrderFilter));
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="glass" style="border-radius:16px;padding:30px;text-align:center;font-size:12px;color:#94a3b8;">Belum ada riwayat pesanan pada status ini.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(o => {
+        const payStat = (o.paymentStatus || (String(o.payment).toUpperCase().indexOf("COD") !== -1 ? "COD" : "Belum Lunas"));
+        const isPaidOrCod = payStat.toLowerCase() === "lunas" || payStat.toLowerCase() === "cod";
+        const effectiveStatus = (!isPaidOrCod && (o.status === "Diambil" || o.status === "Dikirim" || o.status === "Selesai")) ? "Diklaim" : o.status;
+
+        let actionHtml = "";
+        if (effectiveStatus === "Selesai") {
+          actionHtml = `<span style="font-size:11px;color:#34d399;font-weight:700;">✓ Pesanan Selesai</span>`;
+        } else if (effectiveStatus === "Dikirim") {
+          actionHtml = `<button onclick="completeOrderByBuyer('${o.id}')" class="btn-neon" style="padding:6px 12px;border-radius:8px;font-size:10px;">Konfirmasi Diterima</button>`;
+        } else if (effectiveStatus === "Diambil") {
+          actionHtml = `<span style="font-size:10px;color:#c084fc;font-weight:700;">📦 Sudah Diambil Kurir${o.assignedDriver ? ' ('+o.assignedDriver+')' : ''}</span>`;
+        } else if (effectiveStatus === "Diklaim") {
+          actionHtml = `<span style="font-size:10px;color:#67e8f9;font-weight:700;">🛵 Diklaim Kurir${o.assignedDriver ? ' ('+o.assignedDriver+')' : ''}</span>`;
+        } else {
+          actionHtml = `<span style="font-size:10px;color:#fbbf24;font-weight:600;">${!isPaidOrCod ? '⏳ Menunggu Pembayaran Lunas' : '📦 Menunggu Klaim Kurir'}</span>`;
+        }
+
+        const qrisReminder = (!isPaidOrCod && o.payment === "QRIS / Transfer Bank") ? `
+          <div class="row" style="gap:10px;padding:8px;border-radius:10px;background:rgba(15,23,42,.9);border:1px dashed rgba(34,211,238,.4);">
+            <img src="${(appSettings.qrUrl || '').trim()}" alt="QRIS" style="width:52px;height:52px;background:#fff;padding:3px;border-radius:6px;object-fit:contain;flex-shrink:0;" />
+            <div style="font-size:10px;color:#cbd5e1;line-height:1.4;">
+              <b style="color:#67e8f9;">Selesaikan Pembayaran QRIS</b><br/>
+              ${appSettings.accountName} • ${appSettings.accountInfo}<br/>
+              <a href="https://wa.me/${appSettings.adminWa}?text=${encodeURIComponent('Halo Admin Shapii, saya ingin konfirmasi pembayaran untuk pesanan '+o.id+' sejumlah '+formatRupiah(o.total))}" target="_blank" style="color:#34d399;font-weight:700;">Kirim Bukti Bayar (WA) →</a>
+            </div>
+          </div>
+        ` : "";
+
+        return `
+          <div class="glass col" style="border-radius:16px;padding:14px;border:1px solid #1e293b;gap:10px;">
+            <div class="between">
+              <span class="font-tech" style="font-size:12px;font-weight:700;color:#67e8f9;">${o.id}</span>
+              <div class="row" style="gap:6px;">
+                <span style="padding:2px 8px;border-radius:99px;font-size:9px;font-weight:700;${isPaidOrCod?'background:rgba(16,185,129,.2);color:#6ee7b7;':'background:rgba(245,158,11,.2);color:#fcd34d;'}">${payStat}</span>
+                <span style="padding:2px 10px;border-radius:99px;font-size:10px;font-weight:700;background:rgba(168,85,247,.2);color:#d8b4fe;border:1px solid rgba(192,132,252,.4);">${effectiveStatus}</span>
+              </div>
+            </div>
+            <p style="margin:0;font-size:12px;color:#fff;font-weight:500;">${o.itemsSummary}</p>
+            ${qrisReminder}
+            <div class="between" style="font-size:11px;color:#94a3b8;">
+              <span>Metode: ${o.payment}${o.assignedDriver ? ' • Kurir: '+o.assignedDriver : ''}</span>
+              <span>${o.date}</span>
+            </div>
+            <div class="between" style="border-top:1px solid #1e293b;padding-top:10px;">
+              <span class="font-tech" style="font-size:14px;font-weight:700;color:#fff;">${formatRupiah(o.total)}</span>
+              ${actionHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function completeOrderByBuyer(id) {
+      const idx = orders.findIndex(o => o.id === id);
+      if (idx === -1) return;
+      if (orders[idx].status !== "Dikirim") {
+        showToast("Pesanan hanya dapat diselesaikan setelah Dikirim.");
+        return;
+      }
+      orders[idx].status = "Selesai";
+      localStorage.setItem("shapii_orders", JSON.stringify(orders));
+      renderOrders();
+      if (kurirSession) { renderKurirStats(); renderKurirOrders(); }
+      await syncBackend("updateOrderStatus", { id, status: "Selesai", role: "buyer", driverName: orders[idx].assignedDriver || "Pembeli" });
+      showToast("Pesanan dikonfirmasi selesai!");
+    }
+
+    function renderKurirStats() {
+      const activeDriver = kurirSession ? (kurirSession.driverName || "") : "";
+      let baru = 0, tugasSaya = 0, dikirim = 0, selesai = 0;
+      orders.forEach(o => {
+        const payStat = (o.paymentStatus || (String(o.payment).toUpperCase().indexOf("COD") !== -1 ? "COD" : "Belum Lunas"));
+        const isPaidOrCod = payStat.toLowerCase() === "lunas" || payStat.toLowerCase() === "cod";
+        const st = (!isPaidOrCod && (o.status === "Diambil" || o.status === "Dikirim" || o.status === "Selesai")) ? "Diklaim" : o.status;
+        const ownerDriver = String(o.assignedDriver || "").trim();
+        if (!ownerDriver && st === "Dikemas") baru++;
+        else if (ownerDriver === activeDriver) {
+          if (st === "Selesai") selesai++;
+          else if (st === "Dikirim") dikirim++;
+          else tugasSaya++;
+        }
+      });
+      const elBaru = document.getElementById("kur-stat-dikemas");
+      const elAmbil = document.getElementById("kur-stat-diambil");
+      const elKir = document.getElementById("kur-stat-dikirim");
+      const elSel = document.getElementById("kur-stat-selesai");
+      if (elBaru) elBaru.textContent = baru;
+      if (elAmbil) elAmbil.textContent = tugasSaya;
+      if (elKir) elKir.textContent = dikirim;
+      if (elSel) elSel.textContent = selesai;
+    }
+
+    function setKurirFilter(status) {
+      currentKurirFilter = status;
+      ["Semua","Dikemas","TugasSaya","Riwayat"].forEach(s => {
+        const el = document.getElementById("kur-" + s);
+        if (el) el.classList.toggle("active", s === status);
+      });
+      renderKurirOrders();
+    }
+
+    function saveDriverNote(orderId, val) {
+      driverNotes[orderId] = val;
+      localStorage.setItem("shapii_driver_notes", JSON.stringify(driverNotes));
+    }
+
+    function renderKurirOrders() {
+      const box = document.getElementById("kurir-orders-list");
+      if (!box || !kurirSession) return;
+      renderKurirStats();
+      const activeDriver = kurirSession.driverName || "Driver";
+
+      if (currentKurirFilter === "Riwayat") {
+        const myLogs = kurirLogs.filter(l => String(l.driverName || "").indexOf(activeDriver) !== -1);
+        if (!myLogs.length) {
+          box.innerHTML = `<div class="glass" style="border-radius:16px;padding:24px;text-align:center;font-size:12px;color:#94a3b8;">Belum ada log tugas tercatat untuk ${activeDriver}.</div>`;
+          return;
+        }
+        box.innerHTML = myLogs.map(l => `
+          <div class="glass col" style="border-radius:14px;padding:12px;border:1px solid #1e293b;gap:6px;">
+            <div class="between">
+              <span class="font-tech" style="font-size:11px;color:#67e8f9;">${l.orderId} • ${l.driverName}</span>
+              <span style="padding:2px 8px;border-radius:99px;font-size:9px;font-weight:700;background:rgba(52,211,153,.2);color:#6ee7b7;">${l.status}</span>
+            </div>
+            <p style="margin:0;font-size:12px;color:#fff;font-weight:600;">${l.buyerName} (${l.buyerWa || '-'})</p>
+            <p style="margin:0;font-size:11px;color:#94a3b8;">${l.itemsSummary}</p>
+            <div class="between" style="font-size:10px;color:#64748b;">
+              <span>${formatRupiah(l.total)}</span>
+              <span>${l.time}</span>
+            </div>
+          </div>
+        `).join("");
+        return;
+      }
+
+      const list = orders.filter(o => {
+        const payStat = (o.paymentStatus || (String(o.payment).toUpperCase().indexOf("COD") !== -1 ? "COD" : "Belum Lunas"));
+        const isPaidOrCod = payStat.toLowerCase() === "lunas" || payStat.toLowerCase() === "cod";
+        const effectiveStatus = (!isPaidOrCod && (o.status === "Diambil" || o.status === "Dikirim" || o.status === "Selesai")) ? "Diklaim" : o.status;
+        const ownerDriver = String(o.assignedDriver || "").trim();
+        const isUnclaimedNew = !ownerDriver && effectiveStatus === "Dikemas";
+        const isMineActive = ownerDriver === activeDriver && effectiveStatus !== "Selesai";
+        if (currentKurirFilter === "Dikemas") return isUnclaimedNew;
+        if (currentKurirFilter === "TugasSaya") return isMineActive;
+        return isUnclaimedNew || isMineActive;
+      });
+
+      if (!list.length) {
+        box.innerHTML = `<div class="glass" style="border-radius:16px;padding:30px;text-align:center;font-size:12px;color:#94a3b8;">Tidak ada tugas pengiriman untuk ditampilkan pada filter ini.</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(o => {
+        const payStat = (o.paymentStatus || (String(o.payment).toUpperCase().indexOf("COD") !== -1 ? "COD" : "Belum Lunas"));
+        const isPaidOrCod = payStat.toLowerCase() === "lunas" || payStat.toLowerCase() === "cod";
+        const effectiveStatus = (!isPaidOrCod && (o.status === "Diambil" || o.status === "Dikirim" || o.status === "Selesai")) ? "Diklaim" : o.status;
+        const ownerDriver = String(o.assignedDriver || "").trim();
+        const noteVal = driverNotes[o.id] || "";
+
+        let stepButtonsHtml = "";
+        if (!ownerDriver && effectiveStatus === "Dikemas") {
+          stepButtonsHtml = `<button onclick="kurirAdvanceStatus('${o.id}', 'Diklaim')" class="btn-neon" style="padding:7px 12px;border-radius:8px;font-size:10px;">✋ Klaim Order</button>`;
+        } else if (ownerDriver === activeDriver) {
+          if (effectiveStatus === "Diklaim") {
+            stepButtonsHtml = isPaidOrCod
+              ? `<button onclick="kurirAdvanceStatus('${o.id}', 'Diambil')" class="btn-neon" style="padding:7px 12px;border-radius:8px;font-size:10px;">📦 Diambil</button>`
+              : `<span style="font-size:10px;color:#fbbf24;font-weight:600;">⏳ Menunggu Lunas</span>`;
+          } else if (effectiveStatus === "Diambil") {
+            stepButtonsHtml = `<button onclick="kurirAdvanceStatus('${o.id}', 'Dikirim')" class="btn-neon" style="padding:7px 12px;border-radius:8px;font-size:10px;">🚚 Dikirim</button>`;
+          } else if (effectiveStatus === "Dikirim") {
+            stepButtonsHtml = `<button onclick="kurirAdvanceStatus('${o.id}', 'Selesai')" class="btn-neon" style="padding:7px 12px;border-radius:8px;font-size:10px;">✓ Pesanan Diterima / Selesai</button>`;
+          }
+        }
+
+        return `
+          <div class="glass col" style="border-radius:16px;padding:14px;border:1px solid #1e293b;gap:10px;">
+            <div class="between">
+              <span class="font-tech" style="font-size:12px;font-weight:700;color:#67e8f9;">${o.id}</span>
+              <div class="row" style="gap:6px;">
+                <span style="padding:2px 8px;border-radius:99px;font-size:9px;font-weight:700;${isPaidOrCod?'background:rgba(16,185,129,.2);color:#6ee7b7;':'background:rgba(245,158,11,.2);color:#fcd34d;'}">${payStat}</span>
+                <span style="padding:2px 10px;border-radius:99px;font-size:10px;font-weight:700;background:rgba(168,85,247,.2);color:#d8b4fe;">${effectiveStatus}</span>
+              </div>
+            </div>
+            <div class="between" style="font-size:12px;">
+              <span style="color:#fff;font-weight:700;">${o.buyerName} ${ownerDriver ? '• Kurir: <span style="color:#67e8f9;">'+ownerDriver+'</span>' : '• <span style="color:#fbbf24;">Belum Diklaim</span>'}</span>
+              ${o.buyerWa ? `<a href="https://wa.me/${o.buyerWa}" target="_blank" style="color:#34d399;font-size:11px;font-weight:700;">WA: ${o.buyerWa}</a>` : ''}
+            </div>
+            <p style="margin:0;font-size:11px;color:#cbd5e1;">Alamat: ${o.address || '-'}</p>
+            <p style="margin:0;font-size:12px;color:#a5f3fc;">${o.itemsSummary}</p>
+            <div>
+              <input type="text" value="${escapeAttr(noteVal)}" oninput="saveDriverNote('${o.id}', this.value)" placeholder="Catatan tugas kurir..." class="field-inp" style="padding:7px 10px;font-size:11px;" />
+            </div>
+            <div class="between" style="border-top:1px solid #1e293b;padding-top:10px;gap:8px;">
+              <span class="font-tech" style="font-size:13px;font-weight:700;color:#fff;">${formatRupiah(o.total)} (${o.payment})</span>
+              ${stepButtonsHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function kurirAdvanceStatus(id, nextStatus) {
+      if (!kurirSession || !kurirSession.pass) {
+        showToast("Masukkan sandi driver terlebih dahulu.");
+        return;
+      }
+      const idx = orders.findIndex(o => o.id === id);
+      if (idx === -1) return;
+
+      const activeDriver = kurirSession.driverName || "Driver";
+      const ownerDriver = String(orders[idx].assignedDriver || "").trim();
+      const payStat = String(orders[idx].paymentStatus || "").toLowerCase();
+      const isPaidOrCod = payStat === "lunas" || payStat === "cod" || String(orders[idx].payment).toUpperCase().indexOf("COD") !== -1;
+
+      if (nextStatus !== "Diklaim" && ownerDriver && ownerDriver !== activeDriver) {
+        showToast("Pesanan ini sudah diklaim oleh kurir lain.");
+        return;
+      }
+      if ((nextStatus === "Diambil" || nextStatus === "Dikirim" || nextStatus === "Selesai") && !isPaidOrCod) {
+        showToast("Pembayaran belum Lunas / COD.");
+        return;
+      }
+
+      const note = driverNotes[id] || "";
+      orders[idx].assignedDriver = activeDriver;
+      orders[idx].status = nextStatus;
+      localStorage.setItem("shapii_orders", JSON.stringify(orders));
+
+      kurirLogs.unshift({
+        idLog: "LOG-" + Date.now(),
+        orderId: orders[idx].id,
+        driverName: note ? `${activeDriver} (${note})` : activeDriver,
+        buyerName: orders[idx].buyerName,
+        buyerWa: orders[idx].buyerWa,
+        address: orders[idx].address,
+        itemsSummary: orders[idx].itemsSummary,
+        total: orders[idx].total,
+        payment: orders[idx].payment,
+        status: nextStatus,
+        time: new Date().toLocaleString("id-ID")
+      });
+      localStorage.setItem("shapii_kurir_logs", JSON.stringify(kurirLogs));
+
+      renderOrders();
+      renderKurirOrders();
+
+      const res = await syncBackend("updateOrderStatus", {
+        id, status: nextStatus, role: "courier", kurirPass: kurirSession.pass, driverNote: note
+      });
+      if (res && res.status === "success") {
+        showToast(`Pesanan ${id} → ${nextStatus} (${activeDriver})`);
+      }
+    }
+
+    function renderAdminMessages() {
+      const box = document.getElementById("chat-messages-box");
+      const list = messages.filter(m => !currentUser || m.username === currentUser.username);
+      if (!list.length) {
+        box.innerHTML = `<div style="padding:12px;border-radius:12px;background:rgba(15,23,42,.9);border:1px solid #1e293b;font-size:12px;color:#cbd5e1;">Halo! Ada kendala transaksi atau pertanyaan seputar produk di Shapii? Silakan tulis pesan Anda di bawah.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(m => `
+        <div class="col" style="align-items:${m.senderRole==='Admin'?'flex-start':'flex-end'};">
+          <div style="max-width:82%;padding:8px 12px;border-radius:12px;font-size:12px;${m.senderRole==='Admin'?'background:#1e293b;color:#e2e8f0;':'background:rgba(147,51,234,.32);border:1px solid rgba(192,132,252,.4);color:#fff;'}">
+            <p style="margin:0;">${m.text}</p>
+            <span style="display:block;font-size:9px;color:#94a3b8;margin-top:4px;">${m.time}</span>
+          </div>
+        </div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function handleSendAdminMessage(e) {
+      e.preventDefault();
+      const inp = document.getElementById("admin-chat-input");
+      const text = inp.value.trim();
+      if (!text) return;
+      const msgObj = {
+        id: "MSG-" + Date.now(),
+        username: currentUser ? currentUser.username : "guest",
+        senderName: currentUser ? currentUser.fullname : "Pengguna",
+        wa: currentUser ? currentUser.wa : "",
+        senderRole: "User",
+        text,
+        time: new Date().toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit" })
+      };
+      messages.push(msgObj);
+      localStorage.setItem("shapii_messages", JSON.stringify(messages));
+      syncBackend("sendMessage", msgObj, false);
+      inp.value = "";
+      renderAdminMessages();
+
+      setTimeout(() => {
+        messages.push({
+          id: "MSG-" + (Date.now() + 1),
+          username: msgObj.username,
+          senderName: "Admin Shapii",
+          senderRole: "Admin",
+          text: "Terima kasih telah menghubungi Admin Shapii. Pesan Anda telah kami terima dan sedang ditindaklanjuti.",
+          time: new Date().toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit" })
+        });
+        localStorage.setItem("shapii_messages", JSON.stringify(messages));
+        renderAdminMessages();
+      }, 900);
+    }
+
+    function loadProfileForm() {
+      if (!currentUser) return;
+      document.getElementById("profile-display-name").textContent = currentUser.fullname;
+      document.getElementById("profile-display-username").textContent = "@" + currentUser.username;
+      document.getElementById("profile-avatar").textContent = currentUser.fullname.charAt(0).toUpperCase();
+      document.getElementById("prof-fullname").value = currentUser.fullname;
+      document.getElementById("prof-email").value = currentUser.email;
+      document.getElementById("prof-wa").value = currentUser.wa;
+      document.getElementById("prof-address").value = currentUser.address || "";
+    }
+
+    function handleUpdateProfile(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      currentUser.fullname = document.getElementById("prof-fullname").value.trim();
+      currentUser.email = document.getElementById("prof-email").value.trim();
+      currentUser.wa = document.getElementById("prof-wa").value.trim();
+      currentUser.address = document.getElementById("prof-address").value.trim();
+      localStorage.setItem("shapii_user", JSON.stringify(currentUser));
+      syncBackend("updateProfile", currentUser, false);
+      loadProfileForm();
+      showToast("Data profil berhasil disimpan!");
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+      if (id === "modal-detail") document.getElementById("detail-media-box").innerHTML = "";
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      runInitialLoadingFlow();
+    });
+  </script>
+</body>
+</html>
