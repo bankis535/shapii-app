@@ -1,16 +1,8 @@
-{
-
-  "name": "shapii-app",
-
-  "version": "1.0.0",
-
-  "private": true,
-
-  "scripts": {
-
-    "build": "node -e \"const fs=require('fs'); fs.mkdirSync('dist',{recursive:true}); let html=fs.readFileSync('index.html','utf8'); const apiUrl=(process.env.BACKEND_API_URL||'').trim(); html=html.replace(/__BACKEND_API_URL__/g, apiUrl); fs.writeFileSync('dist/index.html', html); ['logo.png','manifest.json'].forEach(f=>{ if(fs.existsSync(f)) fs.copyFileSync(f,'dist/'+f); });\""
-
-  }
-
+{"name": "shapii-app",
+ "version": "1.0.0",
+"private": true,
+"scripts": {
+"build": "node -e \"const fs=require('fs'); fs.mkdirSync('dist',{recursive:true}); let html=fs.readFileSync('index.html','utf8'); const apiUrl=(process.env.BACKEND_API_URL||'').trim(); html=html.replace(/__BACKEND_API_URL__/g, apiUrl); fs.writeFileSync('dist/index.html', html); ['logo.png','manifest.json'].forEach(f=>{ if(fs.existsSync(f)) fs.copyFileSync(f,'dist/'+f); });\""
+}
 }
 
