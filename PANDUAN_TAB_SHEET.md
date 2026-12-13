@@ -1,0 +1,14 @@
+# Panduan Tab Google Sheet SHAPII (Terintegrasi `kode.gs`)
+
+Jalankan fungsi `setupDatabaseSheets()` di Apps Script untuk membuat seluruh tab & kolom secara otomatis, serta `migrateOldProductCategories()` jika ingin mengonversi kategori lama (`Barang` / `Produk Barang`) menjadi `Warung`:
+
+| Nama Tab | Kolom Lengkap (Berurutan A → Seterusnya) | Keterangan Pembaruan |
+| :--- | :--- | :--- |
+| **`Users`** | `ID_User`, `Nama_Lengkap`, `Username`, `Email`, `Nomor_WhatsApp`, `Kata_Sandi`, `Alamat`, `Waktu_Daftar`, `Wallet_Saga_ID`, `Saldo_Koin_Saga` | Ditambah kolom **`Wallet_Saga_ID`** dan **`Saldo_Koin_Saga`** agar saldo Koin Saga terhubung ke Home, Profil, Checkout, dan transfer lintas aplikasi Saga. |
+| **`Products`** | `ID_Produk`, `Pemilik_Username`, `Kategori`, `Nama_Produk`, `Nama_Merchant`, `Harga`, `Stok`, `Nomor_WA`, `URL_Gambar`, `URL_Video`, `Deskripsi`, `Toko_Lat`, `Toko_Lng`, `Jam_Buka`, `Jam_Tutup`, `Status_Toko`, `Waktu_Input` | Kolom **`Kategori`** memakai **5 kategori**: `Makanan`, `Minuman`, `Warung`, `Digital`, `Layanan Jasa`. |
+| **`Orders`** | `ID_Pesanan`, `Username_Pembeli`, `Nama_Pembeli`, `WA_Pembeli`, `Rincian_Item`, `Total_Harga`, `Metode_Bayar`, `Alamat_Catatan`, `Status_Pesanan`, `Waktu_Transaksi`, `Status_Bayar`, `Driver_Bertugas`, `Pembeli_Lat`, `Pembeli_Lng`, `Koin_Saga_Dipakai` | Ditambah **`Koin_Saga_Dipakai`** untuk mencatat pemakaian Koin Saga (1 Saga = Rp1, ditanggung platform) bersama QRIS atau COD. |
+| **`SagaLedger`** | `ID_Transaksi`, `Username`, `Jenis_Mutasi`, `Jumlah_Koin_Saga`, `Nilai_Rupiah`, `Sumber_Aplikasi`, `Lawan_Transaksi`, `Status`, `Catatan`, `Waktu_Mutasi` | Tab baru pencatat seluruh mutasi Koin Saga: bonus daftar, login/keaktifan (+2 Saga), mining 24 jam (+10 Saga), pemakaian checkout, serta `TRANSFER_IN` / `TRANSFER_OUT` lintas aplikasi Saga. |
+| **`MiningSessions`** | `ID_Sesi`, `Username`, `Sumber_Aplikasi`, `ID_Sesi_Iklan`, `Iklan_Selesai`, `State`, `Mulai_Ms`, `Selesai_Ms`, `Reward_Saga`, `Sudah_Klaim`, `Waktu_Klaim` | Tab baru *state machine* sesi mining 24 jam di Shapii (`AD_PLAYING` → `MINING_ACTIVE_24H` → `CLAIM_AVAILABLE` → `CLAIMED`). |
+| **`Settings`** | `Key`, `Value`, `Keterangan` | `video1Title/Desc`, `video2Title/Desc`, `video3Title/Desc` dihapus; ditambah `sagaRupiahRate` (`1`), `sagaMiningReward24h` (`10`), `sagaActivityReward` (`2`), `sagaSignupBonus` (`10`), serta `sub1MonthPrice`, `sub3MonthPrice`, `sub6MonthPrice`, `sub1YearPrice` (semua `0` masa promosi). |
+| **`Kurir`** | `ID_Log`, `ID_Pesanan`, `Nama_Driver`, `Nama_Pembeli`, `WA_Pembeli`, `Alamat_Kirim`, `Rincian_Item`, `Total_Harga`, `Metode_Bayar`, `Status_Pengiriman`, `Waktu_Konfirmasi_Kurir` | Tetap menjaga alur klaim & log pengiriman kurir. |
+| **`Messages`** | `ID_Pesan`, `Username`, `Nama_Pengirim`, `Nomor_WA`, `Peran_Pengirim`, `Isi_Pesan`, `Waktu_Kirim` | Tetap menjaga pusat bantuan chat admin. |
