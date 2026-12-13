@@ -1,24 +1,20 @@
 {
-"name": "SHAPII — Niaga & Jasa Digital",
-"short_name": "SHAPII",
-"description": "Ekosistem Niaga Barang, Jasa UMKM & Pengiriman Lokal Terpadu",
-"start_url": "/",
-"display": "standalone",
-"background_color": "#060913",
-"theme_color": "#22d3ee",
-"icons": [
-{
-"src": "/logo.png",
-"sizes": "192x192",
-"type": "image/png",
-"purpose": "any"
-},
-{
-"src": "/logo.png",
-"sizes": "512x512",
-"type": "image/png",
-"purpose": "maskable"
+  "name": "SHAPII",
+  "short_name": "SHAPII",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#060913",
+  "theme_color": "#060913",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
-]
-}
-
