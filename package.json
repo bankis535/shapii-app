@@ -1,4 +1,10 @@
-{"name": "shapii-app",
-"version": "2.0.0",
-"private": true,
-"scripts": {"build": "node -e \"const fs=require('fs'); fs.mkdirSync('dist',{recursive:true}); let html=fs.readFileSync('index.html','utf8'); const apiUrl=(process.env.BACKEND_API_URL||'').trim(); html=html.replace(/__BACKEND_API_URL__/g, apiUrl); fs.writeFileSync('dist/index.html', html); ['logo.png','manifest.json'].forEach(f=>{ if(fs.existsSync(f)) fs.copyFileSync(f,'dist/'+f); });\""}}
+{
+  "name": "shapii-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Frontend SHAPII untuk deploy ke Vercel dengan injeksi BACKEND_API_URL dari environment variable",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "devDependencies": {}
+}
